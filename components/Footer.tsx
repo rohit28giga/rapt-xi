@@ -1,73 +1,172 @@
 import React from 'react';
-import { Twitter, Linkedin, Github, ShieldCheck, Mail, MapPin } from 'lucide-react';
+import { Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
+import { PRODUCT_URL, scrollToHash } from '../lib/anim';
 
-const Footer: React.FC = () => {
+interface FooterProps {
+  onNavigate?: (path: string) => void;
+  currentRoute?: string;
+}
+
+const footerLink =
+  'text-left text-[var(--muted)] transition-colors hover:text-[var(--ink)]';
+
+const Footer: React.FC<FooterProps> = ({ onNavigate, currentRoute = '/' }) => {
+  const isLanding = currentRoute === '/';
+
+  const go = (path: string) => {
+    if (onNavigate) onNavigate(path);
+    else window.location.href = path;
+  };
+
+  const onAnchor = (e: React.MouseEvent<HTMLAnchorElement>, hash: string) => {
+    if (isLanding) return;
+    e.preventDefault();
+    go('/');
+    scrollToHash(hash, 260);
+  };
+
   return (
-    <footer className="bg-black/80 backdrop-blur-3xl border-t border-white/5 pt-16 md:pt-24 pb-12 text-slate-400 relative z-20 overflow-hidden">
-      {/* Background visual element */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1200px] h-[300px] bg-teal-500/5 blur-[120px] rounded-full -z-10"></div>
-      
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-12 md:gap-16 mb-16 md:mb-24">
-          <div className="col-span-1 md:col-span-2 space-y-6 md:space-y-8">
-            <div className="flex items-center h-[24px] md:h-[30px]">
-              <span className="text-[24px] md:text-[30px] font-medium font-sans lowercase leading-none flex items-center tracking-normal text-white">
-                rapt
+    <footer className="relative z-20 mt-6 border-t border-[var(--line)]">
+      <div className="mx-auto max-w-[1240px] px-5 py-14 md:px-8 md:py-20">
+        <div className="grid gap-10 md:grid-cols-12 md:gap-8">
+          {/* Brand */}
+          <div className="md:col-span-4">
+            <div className="flex select-none items-center gap-2.5">
+              <span className="flex -space-x-1">
+                <span className="block h-4 w-[5px] rotate-[24deg] rounded-[2px] bg-[var(--accent)]" />
+                <span className="block h-4 w-[5px] rotate-[24deg] rounded-[2px] bg-[var(--accent)]" />
+              </span>
+              <span className="text-[1.25rem] font-extrabold leading-none tracking-[-0.035em] t-ink">
+                Rapt XI
               </span>
             </div>
-            <p className="text-base md:text-lg leading-relaxed max-w-md text-slate-500 font-light">
-              Transforming the audit workflow into an autonomous, real-time intelligence engine for the modern Chartered Accountant.
+            <p className="mt-5 max-w-sm text-[0.9rem] leading-relaxed t-muted">
+              Transforming the audit workflow into an autonomous, real-time intelligence engine for
+              the modern Chartered Accountant.
             </p>
+            <span className="chip mt-6 !py-1.5 !text-[0.62rem]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
+              NFRA Compliance v3.2
+            </span>
           </div>
 
-          <div>
-            <h4 className="text-white font-bold mb-8 text-xs uppercase tracking-[0.3em]">Platform</h4>
-            <ul className="space-y-4 text-sm font-medium">
-              <li><a href="#features" className="hover:text-teal-400 transition-colors">Autonomous Vouching</a></li>
-              <li><a href="#features" className="hover:text-teal-400 transition-colors">Risk Assessment</a></li>
-              <li><a href="#features" className="hover:text-teal-400 transition-colors">API Integrations</a></li>
-              <li><a href="#pricing" className="hover:text-teal-400 transition-colors">Pricing Tiers</a></li>
+          {/* Platform */}
+          <div className="md:col-span-2">
+            <h4 className="mono-label">Platform</h4>
+            <ul className="mt-4 space-y-2.5 text-[0.86rem]">
+              <li>
+                <a href="#gst-reconciliation" onClick={(e) => onAnchor(e, '#gst-reconciliation')} className={footerLink}>
+                  GST reconciliation
+                </a>
+              </li>
+              <li>
+                <a href="#tds-reconciliation" onClick={(e) => onAnchor(e, '#tds-reconciliation')} className={footerLink}>
+                  TDS reconciliation
+                </a>
+              </li>
+              <li>
+                <a href="#financial-reporting" onClick={(e) => onAnchor(e, '#financial-reporting')} className={footerLink}>
+                  Financial reporting
+                </a>
+              </li>
+              <li>
+                <a href="#workpapers" onClick={(e) => onAnchor(e, '#workpapers')} className={footerLink}>
+                  Workpapers
+                </a>
+              </li>
+              <li>
+                <a href="#pricing" onClick={(e) => onAnchor(e, '#pricing')} className={footerLink}>
+                  Pricing
+                </a>
+              </li>
             </ul>
           </div>
 
-          <div>
-            <h4 className="text-white font-bold mb-8 text-xs uppercase tracking-[0.3em]">Contact</h4>
-            <ul className="space-y-4 text-sm font-medium">
-              <li className="flex items-center gap-3"><Mail className="w-4 h-4 text-teal-500" /> solutions@rapt.ai</li>
-              <li className="flex items-center gap-3"><MapPin className="w-4 h-4 text-teal-500" /> Bengaluru, KA, IN</li>
-              <li className="flex flex-col gap-2">
-                <span className="text-[10px] text-slate-500 uppercase tracking-widest">Direct Support</span>
-                <span className="text-sm text-teal-400">+91 96324 41733</span>
-                <span className="text-sm text-teal-400">+91 97391 01333</span>
+          {/* Company */}
+          <div className="md:col-span-2">
+            <h4 className="mono-label">Company</h4>
+            <ul className="mt-4 space-y-2.5 text-[0.86rem]">
+              <li>
+                <button type="button" onClick={() => go('/team')} className={footerLink}>
+                  Team
+                </button>
               </li>
-              <li className="flex items-center gap-3 font-mono text-[10px] text-teal-500/50 uppercase"><ShieldCheck className="w-4 h-4" /> NFRA Compliance v3.2</li>
+              <li>
+                <button type="button" onClick={() => go('/contact')} className={footerLink}>
+                  Contact
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => go('/contact')} className={footerLink}>
+                  Book a demo
+                </button>
+              </li>
+              <li>
+                <a href={PRODUCT_URL} target="_blank" rel="noopener noreferrer" className={footerLink}>
+                  Product
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          {/* Contact */}
+          <div className="md:col-span-4">
+            <h4 className="mono-label">Contact</h4>
+            <ul className="mt-4 space-y-3 text-[0.86rem] t-muted">
+              <li>
+                <a href="mailto:solutions@rapt.ai" className={`flex items-center gap-3 ${footerLink}`}>
+                  <Mail className="h-4 w-4 shrink-0" />
+                  solutions@rapt.ai
+                </a>
+              </li>
+              <li className="flex items-center gap-3">
+                <MapPin className="h-4 w-4 shrink-0" />
+                Bengaluru, KA, IN
+              </li>
+              <li className="flex flex-col gap-1.5">
+                <span className="mono-label !text-[0.54rem]">Direct support</span>
+                <a href="tel:+919632441733" className={`flex items-center gap-3 ${footerLink}`}>
+                  <Phone className="h-4 w-4 shrink-0" />
+                  +91 96324 41733
+                </a>
+                <a href="tel:+919739101333" className={`flex items-center gap-3 ${footerLink}`}>
+                  <Phone className="h-4 w-4 shrink-0" />
+                  +91 97391 01333
+                </a>
+              </li>
             </ul>
           </div>
         </div>
-        
-        <div className="pt-12 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-6 text-[10px] font-mono tracking-widest uppercase text-slate-600">
-          <div className="flex items-center gap-4">
+
+        {/* Bottom row */}
+        <div className="mt-12 flex flex-col gap-4 border-t border-[var(--line)] pt-6 text-[0.62rem] md:flex-row md:items-center md:justify-between">
+          <div className="mono-label flex flex-wrap items-center gap-x-4 gap-y-1 !text-[0.56rem]">
             <span>© 2026 RAPT TECHNOLOGIES INC.</span>
-            <div className="w-1 h-1 bg-slate-800 rounded-full"></div>
+            <span className="hidden h-1 w-1 rounded-full bg-[var(--line-strong)] sm:block" />
             <span>ALL RIGHTS RESERVED.</span>
           </div>
-          <div className="flex items-center gap-8">
-            <a 
-              href="#" 
-              onClick={(e) => {
-                e.preventDefault();
-                // We don't have a direct way to trigger the App's onNavigate from here without props,
-                // but since it's a single page app with state-based routing, we can use window.location or just tell them the URL.
-                // Actually, I'll just make it a real link that they can click if I update App.tsx to handle URL params or just use the state.
-                // For now, I'll just make it a link to /admin and let the user know.
-                window.location.href = '/admin';
-              }}
-              className="hover:text-white transition-colors"
+          <div className="mono-label flex flex-wrap items-center gap-x-6 gap-y-2 !text-[0.56rem]">
+            <button
+              type="button"
+              onClick={() => go('/admin')}
+              className="uppercase tracking-[0.16em] t-muted transition-colors hover:text-[var(--ink)]"
             >
               ADMIN_ACCESS
+            </button>
+            <a
+              href="#"
+              onClick={(e) => e.preventDefault()}
+              className="uppercase tracking-[0.16em] t-muted transition-colors hover:text-[var(--ink)]"
+            >
+              PRIVACY_PROTOCOL
             </a>
-            <a href="#" className="hover:text-white transition-colors">PRIVACY_PROTOCOL</a>
-            <a href="#" className="hover:text-white transition-colors">SERVICE_LEVEL_AGREEMENT</a>
+            <a
+              href="#"
+              onClick={(e) => e.preventDefault()}
+              className="uppercase tracking-[0.16em] t-muted transition-colors hover:text-[var(--ink)]"
+            >
+              SERVICE_LEVEL_AGREEMENT
+            </a>
           </div>
         </div>
       </div>

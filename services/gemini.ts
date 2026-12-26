@@ -14,16 +14,18 @@ WEBSITE CONTENT & KNOWLEDGE BASE:
   * Professional (11-20 Partners): Rs. 1,00,000/year. Includes complete compliance suite, dedicated onboarding.
   * Enterprise (21+ Partners): Custom Pricing. Includes custom workflows, white-glove support.
 - CORE CAPABILITIES:
-  1. Schedule III Financials: Auto-generate Balance Sheets/P&L from Tally in minutes.
-  2. 13-Month Risk Mapping: Risk-score every ledger transaction across 13 months.
-  3. Automated Multi-Way Recon: Auto-reconcile TDS, GST, payroll, and bank statements.
-  4. Unified Client Portal: Centralized document requests and tracking.
-  5. NFRA-Ready Audit Trail: Automated working papers from import to sign-off.
+  1. GST Reconciliation: Reconcile GSTR-1, GSTR-2B, GSTR-3B and books; match invoices, input tax credit and reverse charge.
+  2. TDS Reconciliation: Compare books, 26Q/24Q returns and 26AS/TRACES to find deduction, deposit and filing differences.
+  3. Financial Reporting: ITR workpapers and Schedule III financials with source-linked calculations.
+  4. Tax Audit & Ledger Scrutiny: Clause-wise Form 3CD working papers, unusual entries and risk ratings.
+  5. Audit-Ready Workpapers: Excel workpapers with indexing, lead sheets, sign-offs and live formulas.
+  6. Exceptions & Client Queries: Amounts, assertions, suggested next procedures, vendor follow-ups and draft client queries.
+  7. Information Request List: Client-specific document requests with received and pending tracking.
+  8. Works with your books: Tally, Zoho and accounting exports, with duplicate data counted once.
+  9. Accuracy & control: Rules calculate, AI assists, CAs decide. Decisions are recorded and traceable.
 - LEADERSHIP:
   * Rohit Sairam: Founder & CEO.
-  * Abhay Prakash: Co-Founder & CA Finalist.
-  * Ivan Stanislavskiy: Technology Advisor.
-  * Pranav Sairam: Early Contributor.
+  * Abhay Prakash: Co-Founder & CFO.
 
 GUIDELINES:
 - Answer questions about pricing, features, and the team accurately based on the data above.

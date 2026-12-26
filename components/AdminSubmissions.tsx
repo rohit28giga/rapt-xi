@@ -1,6 +1,13 @@
-
 import React, { useState, useEffect } from 'react';
-import { Database, Clock, Building2, Users, FileBarChart, Phone, RefreshCw, Trash2 } from 'lucide-react';
+import {
+  Database,
+  Clock,
+  Building2,
+  Users,
+  FileBarChart,
+  Phone,
+  RefreshCw,
+} from 'lucide-react';
 
 interface Submission {
   id: number;
@@ -35,99 +42,103 @@ const AdminSubmissions: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#020617] text-white p-8 pt-32">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex justify-between items-center mb-12">
+    <div className="px-5 py-10 text-[var(--ink)] md:px-8 md:py-14">
+      <div className="mx-auto max-w-[1100px]">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-4xl font-bold mb-2 flex items-center gap-3">
-              <Database className="text-teal-400" />
-              Form Submissions
+            <span className="mono-label inline-flex items-center gap-2.5">
+              <span className="h-px w-6 bg-[var(--ink)] opacity-30" />
+              Admin
+            </span>
+            <h1 className="mt-4 flex items-center gap-3 text-[clamp(1.9rem,4vw,2.8rem)] font-extrabold tracking-tight t-ink">
+              <Database className="h-7 w-7 text-[var(--ink)]" />
+              Form submissions
             </h1>
-            <p className="text-slate-400">View and manage enquiries from your website.</p>
+            <p className="mt-2 text-[0.92rem] t-muted">
+              View and manage demo enquiries from the website.
+            </p>
           </div>
-          <button 
-            onClick={fetchSubmissions}
-            className="flex items-center gap-2 px-6 py-3 bg-white/5 border border-white/10 rounded-xl hover:bg-white/10 transition-colors"
-          >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
+          <button type="button" onClick={fetchSubmissions} className="btn-ghost !py-3">
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
         </div>
 
-        {loading && submissions.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-20 opacity-50">
-            <RefreshCw className="w-12 h-12 animate-spin mb-4" />
-            <p>Loading submissions...</p>
-          </div>
-        ) : submissions.length === 0 ? (
-          <div className="text-center py-20 bg-white/5 border border-dashed border-white/10 rounded-3xl">
-            <p className="text-slate-500">No submissions found yet.</p>
-          </div>
-        ) : (
-          <div className="grid gap-6">
-            {submissions.map((sub) => (
-              <div 
-                key={sub.id}
-                className="bg-[#070912] border border-white/10 rounded-2xl p-6 hover:border-teal-500/30 transition-colors group"
-              >
-                <div className="flex flex-wrap justify-between items-start gap-4 mb-6">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-xl bg-teal-500/10 flex items-center justify-center border border-teal-500/20">
-                      <Building2 className="text-teal-400" />
+        <div className="mt-8">
+          {loading && submissions.length === 0 ? (
+            <div className="glass flex flex-col items-center justify-center rounded-[28px] py-20 t-muted">
+              <RefreshCw className="mb-3 h-8 w-8 animate-spin" />
+              <p className="text-[0.9rem]">Loading submissions…</p>
+            </div>
+          ) : submissions.length === 0 ? (
+            <div className="rounded-[28px] border border-dashed border-[var(--line-strong)] py-20 text-center">
+              <p className="text-[0.9rem] t-muted">No submissions found yet.</p>
+            </div>
+          ) : (
+            <div className="grid gap-4">
+              {submissions.map((sub) => (
+                <div key={sub.id} className="glass rounded-[26px] p-5 md:p-6">
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--line)] bg-[var(--chip-bg)]">
+                        <Building2 className="h-5 w-5 t-ink" />
+                      </div>
+                      <div>
+                        <h3 className="text-[1.05rem] font-bold t-ink">{sub.firmName}</h3>
+                        <div className="mt-1 flex items-center gap-2 text-[0.66rem] t-muted">
+                          <Clock className="h-3 w-3" />
+                          {new Date(sub.timestamp).toLocaleString()}
+                        </div>
+                      </div>
                     </div>
-                    <div>
-                      <h3 className="text-xl font-bold">{sub.firmName}</h3>
-                      <div className="flex items-center gap-2 text-slate-500 text-xs font-mono uppercase tracking-widest mt-1">
-                        <Clock className="w-3 h-3" />
-                        {new Date(sub.timestamp).toLocaleString()}
+                    <a href={`tel:${sub.mobile}`} className="btn-primary !px-4 !py-2.5 !text-[0.78rem]">
+                      <Phone className="h-3.5 w-3.5" />
+                      Call now
+                    </a>
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[var(--line)] pt-5 sm:grid-cols-3">
+                    <div className="flex items-center gap-3">
+                      <Users className="h-4 w-4 t-muted" />
+                      <div>
+                        <p className="mono-label !text-[0.52rem]">Partners</p>
+                        <p className="mt-0.5 text-[0.86rem] font-bold t-ink">{sub.partners}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <FileBarChart className="h-4 w-4 t-muted" />
+                      <div>
+                        <p className="mono-label !text-[0.52rem]">Annual audits</p>
+                        <p className="mt-0.5 text-[0.86rem] font-bold t-ink">{sub.audits}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <Phone className="h-4 w-4 t-muted" />
+                      <div>
+                        <p className="mono-label !text-[0.52rem]">Mobile</p>
+                        <p className="mt-0.5 text-[0.86rem] font-bold t-ink">{sub.mobile}</p>
                       </div>
                     </div>
                   </div>
-                  <div className="flex items-center gap-3">
-                    <a 
-                      href={`tel:${sub.mobile}`}
-                      className="px-4 py-2 bg-teal-500 text-black text-sm font-bold rounded-lg hover:bg-teal-400 transition-colors flex items-center gap-2"
-                    >
-                      <Phone className="w-3.5 h-3.5" />
-                      Call Now
-                    </a>
-                  </div>
                 </div>
+              ))}
+            </div>
+          )}
+        </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6 border-t border-white/5">
-                  <div className="flex items-center gap-3">
-                    <Users className="w-5 h-5 text-slate-500" />
-                    <div>
-                      <p className="text-[10px] text-slate-500 uppercase tracking-widest">Partners</p>
-                      <p className="font-bold">{sub.partners}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <FileBarChart className="w-5 h-5 text-slate-500" />
-                    <div>
-                      <p className="text-[10px] text-slate-500 uppercase tracking-widest">Annual Audits</p>
-                      <p className="font-bold">{sub.audits}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <Phone className="w-5 h-5 text-slate-500" />
-                    <div>
-                      <p className="text-[10px] text-slate-500 uppercase tracking-widest">Mobile</p>
-                      <p className="font-bold">{sub.mobile}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div className="mt-12 p-6 bg-teal-500/5 border border-teal-500/20 rounded-2xl">
-          <h4 className="text-teal-400 font-bold mb-2">Traffic Insights</h4>
-          <p className="text-slate-400 text-sm leading-relaxed">
-            To view detailed website traffic (visitors, page views, location), please log in to your 
-            <a href="https://analytics.google.com" target="_blank" className="text-white underline ml-1">Google Analytics Dashboard</a>. 
-            The tracking code has been initialized in your website's source.
+        <div className="glass mt-8 rounded-[26px] p-5 md:p-6">
+          <h4 className="text-[0.9rem] font-bold t-ink">Traffic insights</h4>
+          <p className="mt-2 text-[0.82rem] leading-relaxed t-muted">
+            To view detailed website traffic (visitors, page views, location), please log in to your{' '}
+            <a
+              href="https://analytics.google.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold underline t-ink"
+            >
+              Google Analytics Dashboard
+            </a>
+            . The tracking code is included in the website source.
           </p>
         </div>
       </div>

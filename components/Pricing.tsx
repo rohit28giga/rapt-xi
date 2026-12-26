@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Check } from 'lucide-react';
+import { useScene } from '../lib/anim';
 
 interface PricingOption {
   partners: string;
@@ -16,140 +17,152 @@ interface PricingCardData {
   highlighted?: boolean;
 }
 
+/* Pricing facts are unchanged from the existing site. */
 const pricingData: PricingCardData[] = [
   {
     id: 'solo',
     name: 'Solo',
-    options: [
-      { partners: '1 Partner', price: 'Rs. 18,000', label: '1 Partner' }
-    ],
-    features: [
-      "Full audit workflow automation",
-      "Unlimited clients",
-      "Priority support"
-    ],
-    cta: "Get Started"
+    options: [{ partners: '1 Partner', price: 'Rs. 18,000', label: '1 Partner' }],
+    features: ['Full audit workflow automation', 'Unlimited clients', 'Priority support'],
+    cta: 'Get Started',
   },
   {
     id: 'boutique',
     name: 'Boutique',
     options: [
       { partners: '2 to 3 Partners', price: 'Rs. 25,000', label: '2-3 Partners' },
-      { partners: '4 to 5 Partners', price: 'Rs. 38,000', label: '4-5 Partners' }
+      { partners: '4 to 5 Partners', price: 'Rs. 38,000', label: '4-5 Partners' },
     ],
-    features: [
-      "Everything in Solo",
-      "Multi-partner collaboration",
-      "Advanced reconciliations"
-    ],
-    cta: "Get Started",
-    highlighted: true
+    features: ['Everything in Solo', 'Multi-partner collaboration', 'Advanced reconciliations'],
+    cta: 'Get Started',
+    highlighted: true,
   },
   {
     id: 'professional',
     name: 'Professional',
     options: [
       { partners: '6 to 10 Partners', price: 'Rs. 72,000', label: '6-10 Partners' },
-      { partners: '11 to 20 Partners', price: 'Rs. 1,00,000', label: '11-20 Partners' }
+      { partners: '11 to 20 Partners', price: 'Rs. 1,00,000', label: '11-20 Partners' },
     ],
-    features: [
-      "Everything in Boutique",
-      "Complete compliance suite",
-      "Dedicated onboarding"
-    ],
-    cta: "Get Started"
+    features: ['Everything in Boutique', 'Complete compliance suite', 'Dedicated onboarding'],
+    cta: 'Get Started',
   },
   {
     id: 'enterprise',
     name: 'Enterprise',
-    options: [
-      { partners: '21+ Partners', price: 'Custom Pricing', label: '21+ Partners' }
-    ],
-    features: [
-      "Everything in Professional",
-      "Custom workflows",
-      "White-glove support"
-    ],
-    cta: "Contact Sales"
-  }
+    options: [{ partners: '21+ Partners', price: 'Custom Pricing', label: '21+ Partners' }],
+    features: ['Everything in Professional', 'Custom workflows', 'White-glove support'],
+    cta: 'Contact Sales',
+  },
 ];
 
-const Pricing: React.FC = () => {
+interface PricingProps {
+  onNavigate?: (path: string) => void;
+}
+
+const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
+  const rootRef = useRef<HTMLElement>(null);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({
     boutique: 0,
-    professional: 0
+    professional: 0,
+  });
+
+  useScene(rootRef, (g, _ST, root) => {
+    const tl = g.timeline({
+      defaults: { ease: 'none' },
+      scrollTrigger: { trigger: root, start: 'top 72%', end: 'bottom 55%', scrub: 0.7 },
+    });
+    tl.fromTo(
+      root.querySelectorAll('.price-card'),
+      { y: 26, autoAlpha: 0 },
+      { y: 0, autoAlpha: 1, stagger: 0.09, duration: 0.32, ease: 'power2.out' },
+      0,
+    );
   });
 
   const handleOptionChange = (cardId: string, index: number) => {
-    setSelectedOptions(prev => ({ ...prev, [cardId]: index }));
+    setSelectedOptions((prev) => ({ ...prev, [cardId]: index }));
   };
 
   return (
-    <section id="pricing" className="py-24 relative overflow-hidden">
-       {/* Background Glass Layer */}
-      <div className="absolute inset-0 bg-black/20 backdrop-blur-[2px] -z-10"></div>
-
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="text-center mb-12 md:mb-16 reveal-on-scroll">
-          <h2 className="text-3xl md:text-4xl font-medium text-white mb-4 md:mb-6">
-            Partner-Based Pricing
-          </h2>
-          <p className="text-slate-400 text-base md:text-lg max-w-2xl mx-auto px-4">
-            Scale your AI workforce according to your firm's size and partnership structure.
+    <section id="pricing" ref={rootRef} className="relative scroll-mt-28 py-20 md:py-32">
+      <div className="mx-auto max-w-[1240px] px-5 md:px-8">
+        <div className="mx-auto max-w-2xl text-center">
+          <span className="mono-label inline-flex items-center gap-2.5">
+            <span className="h-px w-6 bg-[var(--ink)] opacity-30" />
+            Pricing
+          </span>
+          <h2 className="h2 mt-4 t-ink">Partner-based pricing</h2>
+          <p className="copy mx-auto mt-4 max-w-xl">
+            Scale your AI workforce according to your firm&rsquo;s size and partnership structure.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {pricingData.map((card, idx) => {
+        <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4 md:mt-14">
+          {pricingData.map((card) => {
             const selectedIdx = selectedOptions[card.id] || 0;
             const currentOption = card.options[selectedIdx];
             const hasMultipleOptions = card.options.length > 1;
+            const featured = !!card.highlighted;
 
             return (
-              <div 
-                key={card.id} 
-                className={`reveal-on-scroll relative rounded-2xl p-6 border transition-all duration-500 flex flex-col backdrop-blur-md group ${
-                  card.highlighted 
-                    ? 'bg-white/5 border-teal-500/50 z-10 shadow-[0_0_40px_rgba(45,212,191,0.15)]' 
-                    : 'bg-[#0a0a0a]/40 border-white/10 hover:border-white/20'
+              <div
+                key={card.id}
+                className={`price-card relative flex flex-col rounded-[28px] p-6 transition-transform duration-500 ${
+                  featured ? 'pricing-featured' : 'glass glass-hover'
                 }`}
-                style={{ transitionDelay: `${idx * 100}ms` }}
               >
-                {card.highlighted && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-teal-500 text-black text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-widest">
-                    Most Popular
+                {featured && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#111] shadow-[0_8px_20px_-8px_rgba(190,225,20,0.9)]">
+                    Most popular
                   </div>
                 )}
-                
-                <div className="mb-6">
-                  <h3 className="text-xl font-semibold text-white mb-4">{card.name}</h3>
-                  
-                  {/* Price Display */}
-                  <div className="mb-6 min-h-[60px] flex flex-col justify-center">
+
+                <div className="mb-5">
+                  <h3 className={`text-[1.15rem] font-bold ${featured ? 'text-white' : 't-ink'}`}>
+                    {card.name}
+                  </h3>
+
+                  {/* Price */}
+                  <div className="mt-4 flex flex-col justify-center">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-2xl font-bold text-white tracking-tight">
+                      <span
+                        className={`text-[1.85rem] font-extrabold tracking-tight tabular-nums ${
+                          featured ? 'text-white' : 't-ink'
+                        }`}
+                      >
                         {currentOption.price}
                       </span>
                       {currentOption.price.includes('Rs.') && (
-                        <span className="text-slate-500 text-xs font-medium">/year</span>
+                        <span className={`text-[0.72rem] ${featured ? 'text-white/55' : 't-muted'}`}>
+                          /year
+                        </span>
                       )}
                     </div>
-                    <div className="text-slate-400 text-[10px] uppercase tracking-widest mt-1 font-mono">
+                    <div className={`mono-label mt-1.5 !text-[0.56rem] ${featured ? '!text-white/50' : ''}`}>
                       {currentOption.partners}
                     </div>
                   </div>
 
-                  {/* Partner Selector */}
+                  {/* Partner selector */}
                   {hasMultipleOptions && (
-                    <div className="flex p-1 bg-white/5 rounded-xl border border-white/10 mb-2">
+                    <div
+                      className={`mt-4 flex rounded-full border p-1 ${
+                        featured ? 'border-white/15 bg-white/5' : 'border-[var(--line)] bg-[var(--chip-bg)]'
+                      }`}
+                    >
                       {card.options.map((option, oIdx) => (
                         <button
                           key={oIdx}
+                          type="button"
                           onClick={() => handleOptionChange(card.id, oIdx)}
-                          className={`flex-1 py-2 px-1 text-[9px] font-bold rounded-lg transition-all duration-300 ${
-                            selectedIdx === oIdx 
-                              ? 'bg-teal-500 text-black shadow-lg shadow-teal-500/20' 
-                              : 'text-slate-400 hover:text-white hover:bg-white/5'
+                          aria-pressed={selectedIdx === oIdx}
+                          className={`flex-1 rounded-full px-1 py-2 text-[0.62rem] font-bold transition-all duration-300 ${
+                            selectedIdx === oIdx
+                              ? 'bg-[var(--accent)] text-[#111]'
+                              : featured
+                                ? 'text-white/60 hover:text-white'
+                                : 't-muted hover:text-[var(--ink)]'
                           }`}
                         >
                           {option.label.split(' ')[0]}
@@ -159,24 +172,33 @@ const Pricing: React.FC = () => {
                   )}
                 </div>
 
-                <div className="flex-grow mb-8">
-                  <ul className="space-y-4">
-                    {card.features.map((feature, fIdx) => (
-                      <li key={fIdx} className="flex items-start gap-3 text-[13px] text-slate-300 leading-snug">
-                        <div className="mt-1 bg-teal-500/10 p-0.5 rounded-full">
-                          <Check className="w-3 h-3 text-teal-500 shrink-0" />
-                        </div>
+                <div className="mb-7 flex-grow">
+                  <ul className="space-y-3">
+                    {card.features.map((feature) => (
+                      <li
+                        key={feature}
+                        className={`flex items-start gap-2.5 text-[0.8rem] leading-snug ${
+                          featured ? 'text-white/80' : 't-muted'
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
+                            featured ? 'bg-[var(--accent)]' : 'bg-[var(--surface)]'
+                          }`}
+                        >
+                          <Check className={`h-2.5 w-2.5 ${featured ? 'text-[#111]' : 't-ink'}`} />
+                        </span>
                         {feature}
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <button className={`w-full py-3.5 rounded-xl font-bold text-sm transition-all duration-300 ${
-                  card.highlighted 
-                    ? 'bg-white text-black hover:bg-teal-500 hover:text-black hover:scale-[1.02] active:scale-[0.98]' 
-                    : 'border border-white/10 hover:border-white/30 hover:bg-white/5 text-white active:scale-[0.98]'
-                }`}>
+                <button
+                  type="button"
+                  onClick={() => onNavigate?.('/contact')}
+                  className={featured ? 'btn-primary w-full' : 'btn-ghost w-full'}
+                >
                   {card.cta}
                 </button>
               </div>
