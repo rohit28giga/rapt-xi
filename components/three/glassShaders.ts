@@ -98,6 +98,8 @@ void main() {
   float md = 1.0 - smoothstep(0.0, 1.9, distance(vWorldPos.xy, uCursor.xy));
   warp += normalize(p + vec2(0.0001)) * md * 0.045 * uCursorOn;
 
+  // faint refraction ripple, even at rest
+  p += vec2(sin(vUv.y * 16.0 + uTime * 0.3), cos(vUv.x * 16.0 - uTime * 0.24)) * 0.004;
   p += warp;
 
   float d = sdRoundBox(p, vec2(1.0), 0.26);
@@ -108,18 +110,18 @@ void main() {
   vec3 V = normalize(vViewDir);
   float fres = pow(1.0 - abs(dot(N, V)), 2.6);
 
-  // glass body: cool frosted white with travelling reflection sweep
-  vec3 glass = vec3(0.955, 0.968, 0.972);
+  // glass body: milky cool-grey frosted glass with a travelling reflection sweep
+  vec3 glass = mix(vec3(0.80, 0.86, 0.885), vec3(0.955, 0.972, 0.978), smoothstep(0.0, 0.9, vUv.y));
   float sweepPos = sin(uTime * 0.55 + vUv.y * 2.2) * 0.55;
   float sweep = 1.0 - smoothstep(0.0, 0.32, abs(p.x * 0.62 + p.y * 0.38 - sweepPos - 0.15));
-  glass += sweep * 0.075;
-  glass += vec3(0.55, 0.66, 0.72) * fres * 0.11;
+  glass += sweep * 0.09;
+  glass += vec3(0.55, 0.66, 0.72) * fres * 0.16;
 
-  // yellow signature inside the rim
+  // lime signature inside the rim
   float rimBand = smoothstep(0.14, 0.02, abs(d + 0.05));
-  glass = mix(glass, vec3(0.874, 1.0, 0.271), uAccent * rimBand * 0.5);
+  glass = mix(glass, vec3(0.874, 1.0, 0.271), uAccent * rimBand * 0.55);
 
-  float baseA = 0.62 + rimBand * 0.16 + fres * 0.1;
+  float baseA = 0.52 + rimBand * 0.2 + fres * 0.14;
   vec3 col = glass;
   float alpha = baseA;
 
@@ -133,11 +135,12 @@ void main() {
     }
   }
 
-  // bright glass edge + inner refraction line
-  float edge = smoothstep(0.03, 0.0, abs(d + 0.022));
-  float inner = smoothstep(0.045, 0.0, abs(d + 0.07)) * 0.5;
-  col = mix(col, vec3(1.0), clamp(edge * 0.92 + inner * 0.45, 0.0, 1.0));
-  alpha = max(alpha, edge * 0.96 + inner * 0.3);
+  // bright glass edge + inner refraction line with a hint of lime
+  float edge = smoothstep(0.035, 0.0, abs(d + 0.022));
+  float inner = smoothstep(0.05, 0.0, abs(d + 0.075)) * 0.6;
+  col = mix(col, vec3(1.0), clamp(edge + inner * 0.5, 0.0, 1.0));
+  col = mix(col, vec3(0.874, 1.0, 0.271), inner * uAccent * 0.35);
+  alpha = max(alpha, edge + inner * 0.35);
 
   // soft yellow glow pooling at the bottom of the card
   col += vec3(0.874, 1.0, 0.271) * uAccent * 0.09 * smoothstep(0.2, -1.0, p.y);
@@ -234,6 +237,46 @@ void main() {
 
   float a = 0.22 + fres * 0.6 + spec * 0.45 + uGlow * 0.07 + uFlat * 0.12;
   gl_FragColor = vec4(col, clamp(a, 0.0, 0.96) * uOpacity);
+}
+`;
+
+/* --------------------------- glass solid (3D) ----------------------------- */
+
+export const SOLID_VERT = /* glsl */ `
+varying vec3 vNormalW;
+varying vec3 vViewDir;
+varying vec3 vWorldPos;
+void main() {
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vWorldPos = world.xyz;
+  vNormalW = normalize(mat3(modelMatrix) * normal);
+  vViewDir = normalize(cameraPosition - world.xyz);
+  gl_Position = projectionMatrix * viewMatrix * world;
+}
+`;
+
+export const SOLID_FRAG = /* glsl */ `
+precision highp float;
+uniform float uTime;
+uniform float uOpacity;
+uniform float uAccent;
+uniform float uDark;
+varying vec3 vNormalW;
+varying vec3 vViewDir;
+varying vec3 vWorldPos;
+void main() {
+  vec3 N = normalize(vNormalW);
+  vec3 V = normalize(vViewDir);
+  float fres = pow(1.0 - abs(dot(N, V)), 2.1);
+  vec3 L = normalize(vec3(0.35, 0.85, 0.55));
+  float spec = pow(max(dot(reflect(-V, N), L), 0.0), 42.0);
+  float flow = sin(vWorldPos.x * 1.3 + vWorldPos.y * 1.1 + uTime * 0.7) * 0.5 + 0.5;
+  vec3 body = mix(vec3(0.62, 0.70, 0.73), vec3(0.80, 0.87, 0.90), uDark);
+  vec3 col = mix(body, vec3(1.0), clamp(fres * 0.95 + spec * 0.8, 0.0, 1.0));
+  col = mix(col, vec3(0.874, 1.0, 0.271), uAccent * (0.18 + flow * 0.42));
+  col += spec * 0.9;
+  float a = 0.30 + fres * 0.58 + spec * 0.45;
+  gl_FragColor = vec4(col, clamp(a, 0.0, 1.0) * uOpacity);
 }
 `;
 

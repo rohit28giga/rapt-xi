@@ -337,86 +337,6 @@ body {
   height: 100%;
 }
 
-/* ---------- floating hero cards ---------- */
-.hero-float-backdrop {
-  position: absolute;
-  inset: 0;
-  z-index: 15;
-  pointer-events: none;
-}
-.hero-float-cards {
-  position: absolute;
-  inset: 0;
-}
-.hero-float-card {
-  position: absolute;
-  padding: 11px 18px;
-  border-radius: 16px;
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-  font-size: 0.68rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--ink);
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  box-shadow: var(--card-shadow);
-  opacity: 1;
-  -webkit-transform: translateZ(0);
-  transform: translateZ(0);
-  white-space: nowrap;
-}
-.hero-float-card:nth-child(1) { top: 25%; left: 6%;  animation: floatA 9s ease-in-out infinite; }
-.hero-float-card:nth-child(2) { top: 21%; right: 7%; animation: floatB 11s ease-in-out infinite; }
-.hero-float-card:nth-child(3) { top: 62%; left: 8%;  animation: floatB 12s ease-in-out infinite; }
-.hero-float-card:nth-child(4) { top: 66%; right: 9%; animation: floatA 10s ease-in-out infinite; }
-.hero-float-card:nth-child(5) { top: 80%; left: 40%; animation: floatC 13s ease-in-out infinite; }
-.hero-float-link {
-  position: absolute;
-  top: 79%;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 16;
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.8rem 1.4rem;
-  border-radius: 999px;
-  background: var(--accent);
-  color: #111111;
-  font-weight: 700;
-  font-size: 0.85rem;
-  line-height: 1;
-  border: 1px solid rgba(17, 17, 17, 0.08);
-  box-shadow: 0 12px 30px -10px rgba(190, 225, 20, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.6);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
-}
-.hero-float-link:hover {
-  transform: translateX(-50%) translateY(-2px) scale(1.02);
-}
-@media (max-width: 640px) {
-  .hero-float-card { font-size: 0.52rem; padding: 7px 10px; letter-spacing: 0.08em; }
-  .hero-float-card:nth-child(1) { top: 19%; left: 4%; }
-  .hero-float-card:nth-child(2) { top: 19%; right: 4%; }
-  .hero-float-card:nth-child(3) { top: 32%; left: 4%; }
-  .hero-float-card:nth-child(4) { top: 32%; right: 4%; }
-  .hero-float-card:nth-child(5) { top: 44%; left: 32%; }
-  .hero-float-link { top: auto; bottom: 15%; }
-}
-@keyframes floatA {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(-2deg); }
-  50% { transform: translate3d(10px, -14px, 0) rotate(1deg); }
-}
-@keyframes floatB {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(2deg); }
-  50% { transform: translate3d(-12px, 12px, 0) rotate(-1deg); }
-}
-@keyframes floatC {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(8px, -10px, 0) rotate(1.5deg); }
-}
-
 /* ---------- hero ---------- */
 .hero-wordmark {
   font-weight: 800;
@@ -547,6 +467,11 @@ body {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+  .glass-stage {
+    position: absolute !important;
+    height: 100vh;
+    z-index: 1 !important;
   }
   #hero-stage { height: auto !important; }
   .hero-sticky {

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import AnnouncementBanner from './components/AnnouncementBanner';
 import Footer from './components/Footer';
@@ -10,6 +10,9 @@ import HeroExperience from './components/HeroExperience';
 import FeatureJourney from './components/landing/FeatureJourney';
 import FinaleSection from './components/landing/FinaleSection';
 import { ensureGsap } from './lib/anim';
+
+/* The WebGL liquid-glass stage is loaded lazily so text and layout paint first. */
+const GlassStage = lazy(() => import('./components/three/GlassStage'));
 
 const PageBackdrop: React.FC = () => (
   <div aria-hidden="true" className="pointer-events-none fixed inset-0" />
@@ -50,12 +53,17 @@ const App: React.FC = () => {
       <Navbar onNavigate={handleNavigate} currentRoute={currentRoute} />
 
       {isLanding ? (
-        <main className="relative z-10">
-          <HeroExperience />
-          <FeatureJourney />
-          <FinaleSection onNavigate={handleNavigate} />
-          <TeamSection embedded />
-        </main>
+        <>
+          <Suspense fallback={null}>
+            <GlassStage />
+          </Suspense>
+          <main className="relative z-10">
+            <HeroExperience />
+            <FeatureJourney />
+            <FinaleSection onNavigate={handleNavigate} />
+            <TeamSection embedded />
+          </main>
+        </>
       ) : (
         <>
           <PageBackdrop />

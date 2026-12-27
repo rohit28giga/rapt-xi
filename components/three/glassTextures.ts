@@ -17,6 +17,7 @@ export type TextureKey =
   | 'chart'
   | 'form3cd'
   | 'figures'
+  | 'schedule'
   | 'ledger';
 
 export type TextureSet = Record<TextureKey, THREE.CanvasTexture>;
@@ -318,6 +319,42 @@ const drawFigures: DrawFn = (ctx) => {
   ctx.fillText('TRIAL BALANCE', 256, 402);
 };
 
+/* Schedule III financial statement panel */
+const drawSchedule: DrawFn = (ctx) => {
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = INK;
+  ctx.font = `700 30px ${FONT}`;
+  ctx.fillText('Schedule III', 44, 64);
+  ctx.fillStyle = MUTED;
+  ctx.font = `600 16px ${MONO}`;
+  ctx.fillText('FINANCIAL STATEMENTS', 44, 98);
+  hline(ctx, 44, 468, 124);
+
+  // Balance Sheet block
+  fillRR(ctx, 'rgba(17,17,17,0.055)', 44, 146, 424, 112, 18);
+  ctx.fillStyle = INK;
+  ctx.font = `700 24px ${FONT}`;
+  ctx.fillText('Balance Sheet', 64, 174);
+  ctx.fillStyle = MUTED;
+  ctx.font = `500 16px ${MONO}`;
+  ctx.fillText('EQUITY · LIABILITIES · ASSETS', 64, 206);
+  fillRR(ctx, '#cfd5d2', 64, 228, 300, 12, 6);
+  fillRR(ctx, YELLOW, 64, 228, 170, 12, 6);
+  check(ctx, 436, 232, 18);
+
+  // Profit & Loss block
+  fillRR(ctx, 'rgba(17,17,17,0.055)', 44, 276, 424, 112, 18);
+  ctx.fillStyle = INK;
+  ctx.font = `700 24px ${FONT}`;
+  ctx.fillText('Profit & Loss', 64, 304);
+  ctx.fillStyle = MUTED;
+  ctx.font = `500 16px ${MONO}`;
+  ctx.fillText('REVENUE · MARGIN · PROFIT', 64, 336);
+  fillRR(ctx, '#cfd5d2', 64, 358, 300, 12, 6);
+  fillRR(ctx, YELLOW, 64, 358, 122, 12, 6);
+  check(ctx, 436, 362, 18);
+};
+
 /* Small ledger card (adds depth behind the hero composition) */
 const drawLedger: DrawFn = (ctx) => {
   ctx.textBaseline = 'middle';
@@ -349,6 +386,7 @@ const SPECS: TexSpec[] = [
   { key: 'chart', w: 512, h: 425, draw: drawChart },
   { key: 'form3cd', w: 512, h: 425, draw: drawForm3cd },
   { key: 'figures', w: 512, h: 436, draw: drawFigures },
+  { key: 'schedule', w: 512, h: 425, draw: drawSchedule },
   { key: 'ledger', w: 512, h: 424, draw: drawLedger },
 ];
 
