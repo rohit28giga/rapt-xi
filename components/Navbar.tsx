@@ -17,7 +17,6 @@ interface MenuItem {
 const solutionsMenu: MenuItem[] = [
   { label: 'GST reconciliation', href: '#feature-gst-reconciliation', kind: 'hash' },
   { label: 'TDS reconciliation', href: '#feature-tds-reconciliation', kind: 'hash' },
-  { label: 'ITR workpapers', href: '#feature-itr-workpapers', kind: 'hash' },
   { label: 'Tax audit', href: '#feature-tax-audit', kind: 'hash' },
   { label: 'Schedule III', href: '#feature-schedule-iii', kind: 'hash' },
   { label: 'Ledger scrutiny', href: '#feature-ledger-scrutiny', kind: 'hash' },
@@ -27,7 +26,6 @@ const solutionsMenu: MenuItem[] = [
 ];
 
 const resourcesMenu: MenuItem[] = [
-  { label: 'Pricing', href: '#pricing', kind: 'hash' },
   { label: 'Team', href: '/team', kind: 'route' },
 ];
 

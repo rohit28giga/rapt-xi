@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Navbar from './components/Navbar';
 import AnnouncementBanner from './components/AnnouncementBanner';
 import Footer from './components/Footer';
@@ -6,27 +6,13 @@ import ChatBot from './components/ChatBot';
 import ContactUs from './components/ContactUs';
 import AdminSubmissions from './components/AdminSubmissions';
 import TeamSection from './components/TeamSection';
-import Pricing from './components/Pricing';
 import HeroExperience from './components/HeroExperience';
-import LiquidCursor from './components/LiquidCursor';
 import FeatureJourney from './components/landing/FeatureJourney';
 import FinaleSection from './components/landing/FinaleSection';
 import { ensureGsap } from './lib/anim';
 
-/* The WebGL liquid-glass stage is loaded lazily so text and layout paint first. */
-const GlassStage = lazy(() => import('./components/three/GlassStage'));
-
 const PageBackdrop: React.FC = () => (
-  <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-    <div
-      className="absolute -left-32 top-10 h-[460px] w-[460px] rounded-full opacity-50 blur-[120px]"
-      style={{ background: 'radial-gradient(circle, rgba(223,255,69,0.35), transparent 70%)' }}
-    />
-    <div
-      className="absolute -right-24 top-1/3 h-[480px] w-[480px] rounded-full opacity-40 blur-[130px]"
-      style={{ background: 'radial-gradient(circle, rgba(180,205,200,0.5), transparent 70%)' }}
-    />
-  </div>
+  <div aria-hidden="true" className="pointer-events-none fixed inset-0" />
 );
 
 const App: React.FC = () => {
@@ -64,20 +50,12 @@ const App: React.FC = () => {
       <Navbar onNavigate={handleNavigate} currentRoute={currentRoute} />
 
       {isLanding ? (
-        <>
-          <Suspense fallback={null}>
-            <GlassStage />
-          </Suspense>
-          <LiquidCursor />
-
-          <main className="relative z-10">
-            <HeroExperience />
-            <FeatureJourney />
-            <Pricing onNavigate={handleNavigate} />
-            <FinaleSection onNavigate={handleNavigate} />
-            <TeamSection embedded />
-          </main>
-        </>
+        <main className="relative z-10">
+          <HeroExperience />
+          <FeatureJourney />
+          <FinaleSection onNavigate={handleNavigate} />
+          <TeamSection embedded />
+        </main>
       ) : (
         <>
           <PageBackdrop />

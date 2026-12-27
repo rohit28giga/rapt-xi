@@ -38,39 +38,28 @@ const dashSidebar = [
 const FinaleSection: React.FC<FinaleSectionProps> = ({ onNavigate }) => {
   const rootRef = useRef<HTMLElement>(null);
 
-  useScene(rootRef, (g, _ST, root) => {
-    const head = root.querySelector('.finale-head');
-    const cta = root.querySelector('.finale-cta');
-    const dash = root.querySelector('.finale-dash');
-    const cards = root.querySelectorAll('.finale-card');
+  useScene(rootRef, (_g, _ST, root) => {
+    const head = root.querySelector<HTMLElement>('.finale-head');
+    const cta = root.querySelector<HTMLElement>('.finale-cta');
+    const dash = root.querySelector<HTMLElement>('.finale-dash');
+    const cards = root.querySelectorAll<HTMLElement>('.finale-card');
     if (!head || !cta || !dash) return;
 
-    const tl = g.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: root, start: 'top top', end: 'bottom bottom', scrub: 0.6 },
+    // Static finale: the workspace appears in full, with no scroll animation.
+    head.style.opacity = '1';
+    head.style.transform = 'none';
+    cta.style.opacity = '1';
+    cta.style.transform = 'none';
+    dash.style.opacity = '1';
+    dash.style.transform = 'none';
+    cards.forEach((el) => {
+      el.style.opacity = '1';
+      el.style.transform = 'none';
     });
-
-    tl.set(head, { autoAlpha: 0, y: 44 }, 0)
-      .set(cta, { autoAlpha: 0, y: 18 }, 0)
-      .set(
-        dash,
-        { autoAlpha: 0, y: 130, scale: 0.84, rotateX: 12, transformPerspective: 1400 },
-        0,
-      )
-      .set(cards, { autoAlpha: 0, y: 18 }, 0)
-      .to(head, { autoAlpha: 1, y: 0, duration: 0.2, ease: 'power2.out' }, 0.6)
-      .to(cta, { autoAlpha: 1, y: 0, duration: 0.14, ease: 'power2.out' }, 0.72)
-      .to(
-        dash,
-        { autoAlpha: 1, y: 0, scale: 1, rotateX: 0, duration: 0.24, ease: 'power3.out' },
-        0.64,
-      )
-      .to(cards, { autoAlpha: 1, y: 0, stagger: 0.05, duration: 0.12 }, 0.76)
-      .set({}, {}, 1);
   });
 
   return (
-    <section id="finale" ref={rootRef} className="relative" style={{ height: '340vh' }}>
+    <section id="finale" ref={rootRef} className="relative" style={{ height: 'auto' }}>
       <div className="finale-sticky px-4 pb-4 pt-16 md:px-6 md:pt-20">
         <div className="flex w-full max-w-[1080px] flex-col items-center text-center">
           {/* Headline + copy */}

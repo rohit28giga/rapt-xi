@@ -64,7 +64,10 @@ const FeatureJourney: React.FC = () => {
       const st = ST.create({
         trigger: root,
         start: 'top top',
-        end: () => '+=' + window.innerHeight * (isCompactViewport() ? 0.82 : 0.9) * n,
+        end: () => {
+          const travel = window.innerHeight * (isCompactViewport() ? 1.35 : 1.5) * n;
+          return root.offsetTop + root.offsetHeight - window.innerHeight + travel;
+        },
         pin: root.querySelector('.fj-pin'),
         animation: tl,
         scrub: 0.6,
@@ -89,9 +92,9 @@ const FeatureJourney: React.FC = () => {
   return (
     <section ref={rootRef} id="features" className="relative">
       <div className="fj-pin h-screen w-full overflow-hidden">
-        <div className="mx-auto flex h-full max-w-[1240px] items-center px-5 md:px-8">
+        <div className="mx-auto flex h-full max-w-[1240px] items-center px-3 sm:px-6 md:px-8">
           <div className="grid w-full items-center gap-10 lg:grid-cols-12 lg:gap-14">
-            <div className="fj-copies relative lg:col-span-4">
+            <div className="fj-copies relative z-10 lg:col-span-4">
               {FEATURES.map((f, i) => (
                 <div
                   key={f.id}
@@ -122,7 +125,7 @@ const FeatureJourney: React.FC = () => {
               </div>
             </div>
 
-            <div ref={stageRef} className="fj-stage relative min-w-0 lg:col-span-8">
+            <div ref={stageRef} className="fj-stage pointer-events-none relative z-0 min-w-0 lg:col-span-8">
               <div className="fj-fit">
                 <FeaturePanes />
               </div>

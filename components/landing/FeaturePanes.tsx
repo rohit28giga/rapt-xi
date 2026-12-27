@@ -152,56 +152,12 @@ export const FeaturePanes: React.FC = () => {
         </div>
       </div>
 
-      {/* 03 ITR workpapers */}
+      {/* 04 Tax audit (clause-wise Form 3CD) */}
       <div className="fj-pane" data-index="2">
         <div className="showcase glass">
           <div className="showcase-bar">
             <div className="flex items-center gap-1.5"><span className="win-dot" /><span className="win-dot" /><span className="win-dot" /></div>
-            <span className="mono-label hidden sm:block">Rapt XI · ITR workpapers</span>
-            <span className="illustrative">Illustrative data</span>
-          </div>
-          <div className="p-3.5 md:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <p className="text-[0.95rem] font-bold t-ink">ITR workpapers</p>
-                <p className="mt-0.5 text-[0.78rem] t-muted">Income computation with source-linked calculations</p>
-              </div>
-              <span className="chip chip-accent !py-1.5 !text-[0.66rem]"><Check className="h-3 w-3" />Source-linked</span>
-            </div>
-            <div className="mt-4 grid gap-3 md:grid-cols-[1.05fr_0.95fr]">
-              <ul className="space-y-2">
-                {['Income computation', 'Adjustments', 'Disallowances', 'Deductions'].map((step) => (
-                  <li key={step} className="rep-step flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--chip-bg)] px-3 py-2.5 text-[0.8rem] font-semibold t-ink">
-                    <span className="flex items-center gap-2">
-                      <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--accent)]"><Check className="h-2.5 w-2.5 text-[#111]" /></span>
-                      {step}
-                    </span>
-                    <span className="mono-label !text-[0.52rem]">Linked</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--chip-bg)] p-4">
-                <div>
-                  <span className="mono-label !text-[0.56rem]">Income as per computation</span>
-                  <p className="mt-2 text-2xl font-extrabold tabular-nums tracking-tight t-ink">₹42,80,000</p>
-                </div>
-                <div className="mt-4 space-y-1.5 border-t border-[var(--line)] pt-3 text-[0.72rem] t-muted">
-                  <p className="flex justify-between"><span>Add: disallowances</span><span className="font-semibold tabular-nums t-ink">₹3,15,000</span></p>
-                  <p className="flex justify-between"><span>Less: deductions</span><span className="font-semibold tabular-nums t-ink">₹2,40,000</span></p>
-                  <p className="flex justify-between"><span>Source records linked</span><span className="font-semibold t-ink">24</span></p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 04 Tax audit (clause-wise Form 3CD) */}
-      <div className="fj-pane" data-index="3">
-        <div className="showcase glass">
-          <div className="showcase-bar">
-            <div className="flex items-center gap-1.5"><span className="win-dot" /><span className="win-dot" /><span className="win-dot" /></div>
-            <span className="mono-label hidden sm:block">Rapt XI · Tax audit · Form 3CD</span>
+            <span className="mono-label hidden sm:block">Rapt XI · 03 · Tax audit · Form 3CD</span>
             <span className="illustrative">Illustrative data</span>
           </div>
           <div className="p-3.5 md:p-6">
@@ -237,7 +193,7 @@ export const FeaturePanes: React.FC = () => {
       </div>
 
       {/* 05 Schedule III */}
-      <div className="fj-pane" data-index="4">
+      <div className="fj-pane" data-index="3">
         <div className="showcase glass">
           <div className="showcase-bar">
             <div className="flex items-center gap-1.5"><span className="win-dot" /><span className="win-dot" /><span className="win-dot" /></div>
@@ -313,7 +269,7 @@ export const FeaturePanes: React.FC = () => {
       </div>
 
       {/* 06 Ledger scrutiny */}
-      <div className="fj-pane" data-index="5">
+      <div className="fj-pane" data-index="4">
         <div className="showcase glass">
           <div className="showcase-bar">
             <div className="flex items-center gap-1.5"><span className="win-dot" /><span className="win-dot" /><span className="win-dot" /></div>
@@ -350,7 +306,7 @@ export const FeaturePanes: React.FC = () => {
       </div>
 
       {/* 07 Information requests */}
-      <div className="fj-pane" data-index="6">
+      <div className="fj-pane" data-index="5">
         <div className="showcase glass">
           <div className="showcase-bar">
             <div className="flex items-center gap-1.5"><span className="win-dot" /><span className="win-dot" /><span className="win-dot" /></div>
@@ -406,7 +362,7 @@ export const FeaturePanes: React.FC = () => {
       </div>
 
       {/* 08 Audit-ready workpapers */}
-      <div className="fj-pane" data-index="7">
+      <div className="fj-pane" data-index="6">
         <div className="showcase glass">
           <div className="showcase-bar">
             <div className="flex items-center gap-1.5"><span className="win-dot" /><span className="win-dot" /><span className="win-dot" /></div>
@@ -478,7 +434,7 @@ export const FeaturePanes: React.FC = () => {
       </div>
 
       {/* 09 Client queries */}
-      <div className="fj-pane" data-index="8">
+      <div className="fj-pane" data-index="7">
         <div className="showcase glass">
           <div className="showcase-bar">
             <div className="flex items-center gap-1.5"><span className="win-dot" /><span className="win-dot" /><span className="win-dot" /></div>

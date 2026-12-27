@@ -8,13 +8,12 @@ export type Feature = {
 export const FEATURES: Feature[] = [
   { id: 'gst-reconciliation', number: '01', title: 'GST Reconciliation', description: 'Match GST returns against your books, down to every invoice.' },
   { id: 'tds-reconciliation', number: '02', title: 'TDS Reconciliation', description: 'Catch TDS mismatches, short deductions and missed deposits.' },
-  { id: 'itr-workpapers', number: '03', title: 'ITR Workpapers', description: 'Prepare income computations directly from your books.' },
-  { id: 'tax-audit', number: '04', title: 'Tax Audit', description: 'Generate structured, clause-wise Form 3CD working papers.' },
-  { id: 'schedule-iii', number: '05', title: 'Schedule III', description: 'Turn your trial balance into complete financial statements.' },
-  { id: 'ledger-scrutiny', number: '06', title: 'Ledger Scrutiny', description: 'Find unusual entries and potential compliance risks.' },
-  { id: 'information-requests', number: '07', title: 'Information Requests', description: 'Generate and track the documents needed from every client.' },
-  { id: 'audit-workpapers', number: '08', title: 'Audit-ready Workpapers', description: 'Create traceable Excel workpapers with linked source data.' },
-  { id: 'client-queries', number: '09', title: 'Client Queries', description: 'Identify exceptions and prepare client follow-ups automatically.' },
+  { id: 'tax-audit', number: '03', title: 'Tax Audit', description: 'Generate structured, clause-wise Form 3CD working papers.' },
+  { id: 'schedule-iii', number: '04', title: 'Schedule III', description: 'Turn your trial balance into complete financial statements.' },
+  { id: 'ledger-scrutiny', number: '05', title: 'Ledger Scrutiny', description: 'Find unusual entries and potential compliance risks.' },
+  { id: 'information-requests', number: '06', title: 'Information Requests', description: 'Generate and track the documents needed from every client.' },
+  { id: 'audit-workpapers', number: '07', title: 'Audit-ready Workpapers', description: 'Create traceable Excel workpapers with linked source data.' },
+  { id: 'client-queries', number: '08', title: 'Client Queries', description: 'Identify exceptions and prepare client follow-ups automatically.' },
 ];
 
 export const FEATURE_HASH_PREFIX = '#feature-';

@@ -49,10 +49,6 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, currentRoute = '/' }) => {
               Transforming the audit workflow into an autonomous, real-time intelligence engine for
               the modern Chartered Accountant.
             </p>
-            <span className="chip mt-6 !py-1.5 !text-[0.62rem]">
-              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent)]" />
-              NFRA Compliance v3.2
-            </span>
           </div>
 
           {/* Platform */}
@@ -70,11 +66,6 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, currentRoute = '/' }) => {
                 </a>
               </li>
               <li>
-                <a href="#feature-itr-workpapers" onClick={(e) => onAnchor(e, '#feature-itr-workpapers')} className={footerLink}>
-                  ITR workpapers
-                </a>
-              </li>
-              <li>
                 <a href="#feature-tax-audit" onClick={(e) => onAnchor(e, '#feature-tax-audit')} className={footerLink}>
                   Tax audit
                 </a>
@@ -82,11 +73,6 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, currentRoute = '/' }) => {
               <li>
                 <a href="#feature-schedule-iii" onClick={(e) => onAnchor(e, '#feature-schedule-iii')} className={footerLink}>
                   Schedule III
-                </a>
-              </li>
-              <li>
-                <a href="#pricing" onClick={(e) => onAnchor(e, '#pricing')} className={footerLink}>
-                  Pricing
                 </a>
               </li>
             </ul>
@@ -148,37 +134,6 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, currentRoute = '/' }) => {
           </div>
         </div>
 
-        {/* Bottom row */}
-        <div className="mt-12 flex flex-col gap-4 border-t border-[var(--line)] pt-6 text-[0.62rem] md:flex-row md:items-center md:justify-between">
-          <div className="mono-label flex flex-wrap items-center gap-x-4 gap-y-1 !text-[0.56rem]">
-            <span>© 2026 RAPT TECHNOLOGIES INC.</span>
-            <span className="hidden h-1 w-1 rounded-full bg-[var(--line-strong)] sm:block" />
-            <span>ALL RIGHTS RESERVED.</span>
-          </div>
-          <div className="mono-label flex flex-wrap items-center gap-x-6 gap-y-2 !text-[0.56rem]">
-            <button
-              type="button"
-              onClick={() => go('/admin')}
-              className="uppercase tracking-[0.16em] t-muted transition-colors hover:text-[var(--ink)]"
-            >
-              ADMIN_ACCESS
-            </button>
-            <a
-              href="#"
-              onClick={(e) => e.preventDefault()}
-              className="uppercase tracking-[0.16em] t-muted transition-colors hover:text-[var(--ink)]"
-            >
-              PRIVACY_PROTOCOL
-            </a>
-            <a
-              href="#"
-              onClick={(e) => e.preventDefault()}
-              className="uppercase tracking-[0.16em] t-muted transition-colors hover:text-[var(--ink)]"
-            >
-              SERVICE_LEVEL_AGREEMENT
-            </a>
-          </div>
-        </div>
       </div>
     </footer>
   );
