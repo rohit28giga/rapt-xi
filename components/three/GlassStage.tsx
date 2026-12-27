@@ -762,8 +762,17 @@ export default function GlassStage() {
   const initialFront = typeof window !== 'undefined' && !prefersReducedMotion();
 
   return (
-    <div ref={hostRef} className={`glass-stage${initialFront ? ' is-front' : ''}`} aria-hidden="true">
-      <canvas ref={canvasRef} />
-    </div>
+    <>
+      <div ref={hostRef} className={`glass-stage${initialFront ? ' is-front' : ''}`} aria-hidden="true">
+        <canvas ref={canvasRef} />
+      </div>
+      <div className="hero-float-backdrop" aria-hidden="true">
+      <div className="hero-float-card">Rapt XI · GST reconciliation</div>
+      <div className="hero-float-card">Rapt XI · TDS reconciliation</div>
+      <div className="hero-float-card">Rapt XI · Form 3CD</div>
+      <div className="hero-float-card">Rapt XI · Schedule III</div>
+      <div className="hero-float-card">Rapt XI · Trial balance</div>
+      </div>
+    </>
   );
 }
