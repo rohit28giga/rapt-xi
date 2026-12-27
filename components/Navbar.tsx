@@ -140,20 +140,20 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
 
   const renderDropdown = (key: 'solutions' | 'resources', items: MenuItem[]) => (
     <div
-      className="absolute left-1/2 top-full -translate-x-1/2 pt-3"
+      className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3"
       onMouseEnter={() => openDropdown(key)}
       onMouseLeave={scheduleClose}
     >
-      <div className="glass w-[300px] rounded-[26px] p-2">
+      <div className={`nav-dropdown rounded-[22px] p-2 ${items.length > 2 ? 'w-[320px]' : 'w-[220px]'}`}>
         {items.map((item) => (
           <button
             key={item.label}
             type="button"
             onClick={() => goItem(item)}
-            className="flex w-full items-center justify-between gap-3 rounded-[18px] px-3.5 py-2.5 text-left text-[0.84rem] font-medium t-ink transition-colors hover:bg-[var(--surface)]"
+            className="nav-dropdown-item group flex w-full items-center justify-between gap-3 rounded-[14px] px-3.5 py-2.5 text-left transition-colors"
           >
-            {item.label}
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] opacity-0 transition-opacity" />
+            <span>{item.label}</span>
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)] opacity-0 transition-opacity group-hover:opacity-100" />
           </button>
         ))}
       </div>
@@ -163,12 +163,23 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
   const themeToggle = (
     <button
       type="button"
+      role="switch"
+      aria-checked={theme === 'dark'}
       onClick={toggleTheme}
       aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="relative flex h-8 w-[62px] shrink-0 items-center justify-between rounded-full border border-[var(--line)] bg-[var(--chip-bg)] px-2.5 transition-colors"
+      className="theme-toggle"
     >
-            <span        aria-hidden="true"        className={`pointer-events-none absolute top-1/2 left-2 h-5 w-5 -translate-y-1/2 rounded-full bg-[var(--ink)] shadow-sm transition-transform duration-300 ${          theme === 'dark' ? 'translate-x-[28px]' : 'translate-x-0'}`}      />
-            <Sun        aria-hidden="true"        className={`pointer-events-none relative z-10 h-3.5 w-3.5 transition-colors ${          theme === 'light' ? 'text-[var(--bg)]' : 'text-[var(--muted)]'}`}      />      <Moon        aria-hidden="true"        className={`pointer-events-none relative z-10 h-3.5 w-3.5 transition-colors ${          theme === 'dark' ? 'text-[var(--bg)]' : 'text-[var(--muted)]'}`}      />
+      <span aria-hidden="true" className={`theme-toggle-knob${theme === 'dark' ? ' is-dark' : ''}`} />
+      <Sun
+        aria-hidden="true"
+        strokeWidth={2.4}
+        className={`theme-toggle-icon${theme === 'light' ? ' is-active' : ''}`}
+      />
+      <Moon
+        aria-hidden="true"
+        strokeWidth={2.4}
+        className={`theme-toggle-icon${theme === 'dark' ? ' is-active' : ''}`}
+      />
     </button>
   );
 

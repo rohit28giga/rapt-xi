@@ -75,6 +75,7 @@ uniform float uOpacity;
 uniform float uAccent;
 uniform float uHasMap;
 uniform float uLiquid;
+uniform float uDark;
 uniform vec2 uCursor;
 uniform float uCursorOn;
 varying vec2 vUv;
@@ -90,62 +91,86 @@ float sdRoundBox(vec2 p, vec2 b, float r) {
 void main() {
   vec2 p = (vUv - 0.5) * 2.0;
 
-  // liquid surface wobble (strong in the tornado / liquid stage)
+  // liquid surface wobble (only in the tornado / liquid stage)
   float wob = sin(p.y * 6.0 + uTime * 2.2) * cos(p.x * 5.0 - uTime * 1.4);
-  vec2 warp = vec2(wob, -wob) * 0.022 * uLiquid;
+  vec2 warp = vec2(wob, -wob) * 0.024 * uLiquid;
 
-  // subtle cursor-driven refraction on nearby glass
+  // cursor-driven refraction on nearby glass
   float md = 1.0 - smoothstep(0.0, 1.9, distance(vWorldPos.xy, uCursor.xy));
   warp += normalize(p + vec2(0.0001)) * md * 0.045 * uCursorOn;
 
-  // faint refraction ripple, even at rest
-  p += vec2(sin(vUv.y * 16.0 + uTime * 0.3), cos(vUv.x * 16.0 - uTime * 0.24)) * 0.004;
-  p += warp;
+  // No rest ripple: the outline stays pixel-exact at rest.
+  vec2 pw = p + warp;
 
-  float d = sdRoundBox(p, vec2(1.0), 0.26);
-  float shape = 1.0 - smoothstep(-0.012, 0.014, d);
-  if (shape <= 0.001) discard;
+  float d = sdRoundBox(pw, vec2(1.0), 0.16);
+  float aa = max(fwidth(d) * 1.1, 0.0025);
+  float shape = 1.0 - smoothstep(-aa, aa, d);
+
+  // soft drop shadow behind the card (separates it from the page)
+  float ds = sdRoundBox(p - vec2(0.015, -0.055), vec2(1.0), 0.16);
+  float shadow = 1.0 - smoothstep(-0.02, 0.16, ds);
+  float shadowA = shadow * mix(0.18, 0.42, uDark) * (1.0 - shape);
+
+  if (shape <= 0.001) {
+    if (shadowA > 0.002) {
+      gl_FragColor = vec4(0.0, 0.0, 0.0, clamp(shadowA, 0.0, 1.0) * uOpacity);
+    } else {
+      discard;
+    }
+    return;
+  }
 
   vec3 N = normalize(vNormalW);
   vec3 V = normalize(vViewDir);
   float fres = pow(1.0 - abs(dot(N, V)), 2.6);
 
-  // glass body: milky cool-grey frosted glass with a travelling reflection sweep
-  vec3 glass = mix(vec3(0.80, 0.86, 0.885), vec3(0.955, 0.972, 0.978), smoothstep(0.0, 0.9, vUv.y));
+  // glass body: light = cool grey glass, dark = dark grey glass
+  vec3 lightBody = mix(vec3(0.67, 0.735, 0.765), vec3(0.88, 0.915, 0.925), smoothstep(0.0, 1.0, vUv.y));
+  vec3 darkBody = mix(vec3(0.115, 0.125, 0.13), vec3(0.275, 0.295, 0.305), smoothstep(0.0, 1.0, vUv.y));
+  vec3 glass = mix(lightBody, darkBody, uDark);
+
   float sweepPos = sin(uTime * 0.55 + vUv.y * 2.2) * 0.55;
-  float sweep = 1.0 - smoothstep(0.0, 0.32, abs(p.x * 0.62 + p.y * 0.38 - sweepPos - 0.15));
-  glass += sweep * 0.09;
-  glass += vec3(0.55, 0.66, 0.72) * fres * 0.16;
+  float sweep = 1.0 - smoothstep(0.0, 0.30, abs(pw.x * 0.62 + pw.y * 0.38 - sweepPos - 0.15));
+  glass += sweep * mix(0.10, 0.035, uDark);
+  glass += vec3(0.55, 0.66, 0.72) * fres * mix(0.18, 0.10, uDark);
 
   // lime signature inside the rim
-  float rimBand = smoothstep(0.14, 0.02, abs(d + 0.05));
-  glass = mix(glass, vec3(0.874, 1.0, 0.271), uAccent * rimBand * 0.55);
+  float rimBand = smoothstep(0.16, 0.03, abs(d + 0.10));
+  glass = mix(glass, vec3(0.874, 1.0, 0.271), uAccent * rimBand * mix(0.34, 0.22, uDark));
 
-  float baseA = 0.52 + rimBand * 0.2 + fres * 0.14;
+  float baseA = mix(0.72, 0.82, uDark) + rimBand * 0.12 + fres * 0.10;
   vec3 col = glass;
   float alpha = baseA;
 
-  // content texture (ink on transparent) over the frosted body
+  // content texture (ink on transparent) over the glass body
   if (uHasMap > 0.5) {
     vec2 tuv = (p * 0.5 + 0.5) + warp * 0.25;
     vec4 tex = texture2D(uMap, clamp(tuv, 0.0, 1.0));
     if (tex.a > 0.004) {
       col = mix(col, tex.rgb, tex.a);
-      alpha = max(alpha, tex.a * 0.96);
+      alpha = max(alpha, tex.a * 0.98);
     }
   }
 
-  // bright glass edge + inner refraction line with a hint of lime
-  float edge = smoothstep(0.035, 0.0, abs(d + 0.022));
-  float inner = smoothstep(0.05, 0.0, abs(d + 0.075)) * 0.6;
-  col = mix(col, vec3(1.0), clamp(edge + inner * 0.5, 0.0, 1.0));
-  col = mix(col, vec3(0.874, 1.0, 0.271), inner * uAccent * 0.35);
-  alpha = max(alpha, edge + inner * 0.35);
+  // Frozen, razor-sharp edge: outer hairline + inner highlight line
+  float outer = smoothstep(-0.034 - aa, -0.034 + aa, d) * (1.0 - smoothstep(-0.006 - aa, -0.006 + aa, d));
+  float inner = smoothstep(-0.088 - aa, -0.088 + aa, d) * (1.0 - smoothstep(-0.062 - aa, -0.062 + aa, d));
+
+  vec3 outerCol = mix(vec3(0.045, 0.06, 0.07), vec3(1.0), uDark);
+  outerCol = mix(outerCol, vec3(0.874, 1.0, 0.271), uDark * uAccent * 0.3);
+  col = mix(col, outerCol, outer * 0.95);
+  alpha = max(alpha, outer * 0.97);
+
+  vec3 innerCol = vec3(1.0);
+  innerCol = mix(innerCol, vec3(0.874, 1.0, 0.271), uAccent * mix(0.15, 0.28, uDark));
+  col = mix(col, innerCol, inner * mix(0.9, 0.62, uDark));
+  alpha = max(alpha, inner * mix(0.92, 0.74, uDark));
 
   // soft yellow glow pooling at the bottom of the card
-  col += vec3(0.874, 1.0, 0.271) * uAccent * 0.09 * smoothstep(0.2, -1.0, p.y);
+  col += vec3(0.874, 1.0, 0.271) * uAccent * mix(0.08, 0.05, uDark) * smoothstep(0.2, -1.0, p.y);
 
-  gl_FragColor = vec4(col, clamp(alpha, 0.0, 1.0) * shape * uOpacity);
+  float outA = clamp(clamp(alpha, 0.0, 1.0) * shape + shadowA, 0.0, 1.0);
+  gl_FragColor = vec4(col, outA * uOpacity);
 }
 `;
 
@@ -271,11 +296,11 @@ void main() {
   vec3 L = normalize(vec3(0.35, 0.85, 0.55));
   float spec = pow(max(dot(reflect(-V, N), L), 0.0), 42.0);
   float flow = sin(vWorldPos.x * 1.3 + vWorldPos.y * 1.1 + uTime * 0.7) * 0.5 + 0.5;
-  vec3 body = mix(vec3(0.62, 0.70, 0.73), vec3(0.80, 0.87, 0.90), uDark);
+  vec3 body = mix(vec3(0.56, 0.64, 0.67), vec3(0.20, 0.22, 0.23), uDark);
   vec3 col = mix(body, vec3(1.0), clamp(fres * 0.95 + spec * 0.8, 0.0, 1.0));
   col = mix(col, vec3(0.874, 1.0, 0.271), uAccent * (0.18 + flow * 0.42));
   col += spec * 0.9;
-  float a = 0.30 + fres * 0.58 + spec * 0.45;
+  float a = mix(0.28, 0.44, uDark) + fres * 0.58 + spec * 0.45;
   gl_FragColor = vec4(col, clamp(a, 0.0, 1.0) * uOpacity);
 }
 `;

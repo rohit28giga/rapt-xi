@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 
 /* Canvas-drawn content for the floating glass objects in the hero.
-   Transparent backgrounds: the glass body is rendered by the panel shader. */
+   Transparent backgrounds: the glass body is rendered by the panel shader.
+   Two palettes are baked: light (dark ink) and dark (light ink). */
 
-const INK = '#111111';
-const MUTED = '#7b827e';
 const YELLOW = '#DFFF45';
 const FONT = '"Plus Jakarta Sans", "Inter", "Helvetica Neue", Arial, sans-serif';
 const MONO = '"JetBrains Mono", ui-monospace, Menlo, monospace';
@@ -22,7 +21,40 @@ export type TextureKey =
 
 export type TextureSet = Record<TextureKey, THREE.CanvasTexture>;
 
-type DrawFn = (ctx: CanvasRenderingContext2D, w: number, h: number) => void;
+interface Palette {
+  ink: string;
+  muted: string;
+  bar: string;
+  panel: string;
+  hair: string;
+  hairSoft: string;
+  onAccent: string;
+  bars: [string, string, string, string];
+}
+
+const LIGHT_PAL: Palette = {
+  ink: '#141514',
+  muted: '#636b67',
+  bar: '#c6cdca',
+  panel: 'rgba(17,17,17,0.06)',
+  hair: 'rgba(17,17,17,0.16)',
+  hairSoft: 'rgba(17,17,17,0.10)',
+  onAccent: '#111111',
+  bars: ['#c3c9c7', '#9aa29f', '#6f7774', '#454b49'],
+};
+
+const DARK_PAL: Palette = {
+  ink: '#f4f6f4',
+  muted: '#b6beb9',
+  bar: '#4b5451',
+  panel: 'rgba(255,255,255,0.08)',
+  hair: 'rgba(255,255,255,0.24)',
+  hairSoft: 'rgba(255,255,255,0.14)',
+  onAccent: '#111111',
+  bars: ['#3d4542', '#59635f', '#7a8581', '#a3aeaa'],
+};
+
+type DrawFn = (ctx: CanvasRenderingContext2D, w: number, h: number, P: Palette) => void;
 
 interface TexSpec {
   key: TextureKey;
@@ -52,7 +84,7 @@ function fillRR(ctx: CanvasRenderingContext2D, color: string, x: number, y: numb
   ctx.fill();
 }
 
-function check(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, bg = YELLOW, fg = INK) {
+function check(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number, bg = YELLOW, fg = '#111111') {
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -70,7 +102,7 @@ function check(ctx: CanvasRenderingContext2D, cx: number, cy: number, r: number,
   ctx.restore();
 }
 
-function hline(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number, color = 'rgba(17,17,17,0.12)', lw = 2) {
+function hline(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number, color: string, lw = 2) {
   ctx.save();
   ctx.strokeStyle = color;
   ctx.lineWidth = lw;
@@ -82,27 +114,27 @@ function hline(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number,
 }
 
 /* GST checklist card */
-const drawGst: DrawFn = (ctx) => {
+const drawGst: DrawFn = (ctx, _w, _h, P) => {
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = INK;
+  ctx.fillStyle = P.ink;
   ctx.font = `700 26px ${FONT}`;
   ctx.fillText('GST reconciliation', 46, 68);
-  hline(ctx, 46, 466, 102);
+  hline(ctx, 46, 466, 102, P.hair);
   ['GSTR-1', 'GSTR-2B', 'GSTR-3B'].forEach((label, i) => {
     const y = 156 + i * 84;
-    ctx.fillStyle = INK;
+    ctx.fillStyle = P.ink;
     ctx.font = `600 40px ${FONT}`;
     ctx.fillText(label, 48, y);
-    hline(ctx, 48, 306, y + 34, 'rgba(17,17,17,0.10)');
+    hline(ctx, 48, 306, y + 34, P.hairSoft);
     check(ctx, 432, y - 4, 27);
   });
 };
 
 /* TDS pill */
-const drawTds: DrawFn = (ctx) => {
+const drawTds: DrawFn = (ctx, _w, _h, P) => {
   ctx.textBaseline = 'middle';
   check(ctx, 88, 100, 35);
-  ctx.fillStyle = INK;
+  ctx.fillStyle = P.ink;
   ctx.font = `700 45px ${FONT}`;
   ctx.fillText('TDS Reconciliation', 148, 102);
 };
@@ -150,7 +182,7 @@ const drawArch1: DrawFn = (ctx) => {
     const x1 = 296 - (296 - 126) * t;
     const y1 = 92 + (420 - 92) * t;
     const x2 = 296 - (296 - 126) * t * 0.98;
-    const y2 = 400 + (400 - 92) * t * 0.0 + (midBottom[1] - 92) * t;
+    const y2 = 400 + (midBottom[1] - 92) * t;
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
@@ -179,6 +211,7 @@ const drawArch1: DrawFn = (ctx) => {
   ctx.closePath();
   ctx.fillStyle = 'rgba(255,255,255,0.55)';
   ctx.fill();
+  void rightTop;
 };
 
 /* Architecture fragment B: triangular wedge building */
@@ -219,7 +252,6 @@ const drawArch2: DrawFn = (ctx) => {
     const t = i / 10;
     const topX = apex[0] + (leftBase[0] - apex[0]) * t;
     const topY = apex[1] + (leftBase[1] - apex[1]) * t;
-    const botX = apex[0] + (leftBase[0] - apex[0]) * t + (264 - apex[0]) * (1 - t) * 0.0;
     ctx.beginPath();
     ctx.moveTo(topX, topY);
     ctx.lineTo(topX + (264 - apex[0]) * (1 - t) * -0.35 + 40 * (1 - t), 408 - 6 * (1 - t));
@@ -241,28 +273,28 @@ const drawArch2: DrawFn = (ctx) => {
 };
 
 /* Analytics bar chart */
-const drawChart: DrawFn = (ctx) => {
+const drawChart: DrawFn = (ctx, _w, _h, P) => {
   const heights = [62, 96, 132, 180, 244];
-  const colors = ['#d2d7d5', '#aab1ae', '#7f8784', '#565d5a', YELLOW];
+  const colors = [...P.bars, YELLOW];
   const barW = 48;
   const gap = 17;
   const startX = 104;
   const baseline = 358;
-  hline(ctx, 84, 432, baseline + 4, 'rgba(17,17,17,0.14)');
+  hline(ctx, 84, 432, baseline + 4, P.hair);
   heights.forEach((h, i) => {
     const x = startX + i * (barW + gap);
     fillRR(ctx, colors[i], x, baseline - h, barW, h, 10);
   });
-  ctx.fillStyle = MUTED;
+  ctx.fillStyle = P.muted;
   ctx.font = `600 20px ${MONO}`;
   ctx.textBaseline = 'middle';
   ctx.fillText('RECONCILED', 104, 66);
 };
 
 /* Form 3CD document */
-const drawForm3cd: DrawFn = (ctx) => {
+const drawForm3cd: DrawFn = (ctx, _w, _h, P) => {
   ctx.save();
-  ctx.strokeStyle = INK;
+  ctx.strokeStyle = P.ink;
   ctx.lineWidth = 6;
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
@@ -282,91 +314,91 @@ const drawForm3cd: DrawFn = (ctx) => {
   ctx.restore();
 
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = INK;
+  ctx.fillStyle = P.ink;
   ctx.font = `700 44px ${FONT}`;
   ctx.fillText('Form 3CD', 190, 124);
-  ctx.fillStyle = MUTED;
+  ctx.fillStyle = P.muted;
   ctx.font = `500 19px ${MONO}`;
   ctx.fillText('CLAUSE-WISE WORKINGS', 190, 170);
 
-  fillRR(ctx, '#cfd5d2', 92, 246, 330, 15, 8);
-  fillRR(ctx, '#cfd5d2', 92, 288, 280, 15, 8);
-  fillRR(ctx, '#cfd5d2', 92, 330, 216, 15, 8);
-  fillRR(ctx, '#cfd5d2', 92, 372, 152, 15, 8);
+  fillRR(ctx, P.bar, 92, 246, 330, 15, 8);
+  fillRR(ctx, P.bar, 92, 288, 280, 15, 8);
+  fillRR(ctx, P.bar, 92, 330, 216, 15, 8);
+  fillRR(ctx, P.bar, 92, 372, 152, 15, 8);
 };
 
 /* Financial figures card */
-const drawFigures: DrawFn = (ctx) => {
+const drawFigures: DrawFn = (ctx, _w, _h, P) => {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   fillRR(ctx, YELLOW, 44, 58, 424, 96, 20);
-  ctx.fillStyle = INK;
+  ctx.fillStyle = P.onAccent;
   ctx.font = `800 46px ${FONT}`;
   ctx.fillText('₹18,42,000', 256, 108);
 
-  hline(ctx, 96, 416, 192);
-  ctx.fillStyle = INK;
+  hline(ctx, 96, 416, 192, P.hair);
+  ctx.fillStyle = P.ink;
   ctx.font = `700 42px ${FONT}`;
   ctx.fillText('₹2,76,500', 256, 242);
 
-  hline(ctx, 96, 416, 292);
-  ctx.fillStyle = INK;
+  hline(ctx, 96, 416, 292, P.hair);
+  ctx.fillStyle = P.ink;
   ctx.font = `700 42px ${FONT}`;
   ctx.fillText('₹4,18,200', 256, 342);
 
-  ctx.fillStyle = MUTED;
+  ctx.fillStyle = P.muted;
   ctx.font = `600 18px ${MONO}`;
   ctx.fillText('TRIAL BALANCE', 256, 402);
 };
 
 /* Schedule III financial statement panel */
-const drawSchedule: DrawFn = (ctx) => {
+const drawSchedule: DrawFn = (ctx, _w, _h, P) => {
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = INK;
+  ctx.fillStyle = P.ink;
   ctx.font = `700 30px ${FONT}`;
   ctx.fillText('Schedule III', 44, 64);
-  ctx.fillStyle = MUTED;
+  ctx.fillStyle = P.muted;
   ctx.font = `600 16px ${MONO}`;
   ctx.fillText('FINANCIAL STATEMENTS', 44, 98);
-  hline(ctx, 44, 468, 124);
+  hline(ctx, 44, 468, 124, P.hair);
 
   // Balance Sheet block
-  fillRR(ctx, 'rgba(17,17,17,0.055)', 44, 146, 424, 112, 18);
-  ctx.fillStyle = INK;
+  fillRR(ctx, P.panel, 44, 146, 424, 112, 18);
+  ctx.fillStyle = P.ink;
   ctx.font = `700 24px ${FONT}`;
   ctx.fillText('Balance Sheet', 64, 174);
-  ctx.fillStyle = MUTED;
+  ctx.fillStyle = P.muted;
   ctx.font = `500 16px ${MONO}`;
   ctx.fillText('EQUITY · LIABILITIES · ASSETS', 64, 206);
-  fillRR(ctx, '#cfd5d2', 64, 228, 300, 12, 6);
+  fillRR(ctx, P.bar, 64, 228, 300, 12, 6);
   fillRR(ctx, YELLOW, 64, 228, 170, 12, 6);
   check(ctx, 436, 232, 18);
 
   // Profit & Loss block
-  fillRR(ctx, 'rgba(17,17,17,0.055)', 44, 276, 424, 112, 18);
-  ctx.fillStyle = INK;
+  fillRR(ctx, P.panel, 44, 276, 424, 112, 18);
+  ctx.fillStyle = P.ink;
   ctx.font = `700 24px ${FONT}`;
   ctx.fillText('Profit & Loss', 64, 304);
-  ctx.fillStyle = MUTED;
+  ctx.fillStyle = P.muted;
   ctx.font = `500 16px ${MONO}`;
   ctx.fillText('REVENUE · MARGIN · PROFIT', 64, 336);
-  fillRR(ctx, '#cfd5d2', 64, 358, 300, 12, 6);
+  fillRR(ctx, P.bar, 64, 358, 300, 12, 6);
   fillRR(ctx, YELLOW, 64, 358, 122, 12, 6);
   check(ctx, 436, 362, 18);
 };
 
 /* Small ledger card (adds depth behind the hero composition) */
-const drawLedger: DrawFn = (ctx) => {
+const drawLedger: DrawFn = (ctx, _w, _h, P) => {
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = INK;
+  ctx.fillStyle = P.ink;
   ctx.font = `700 24px ${FONT}`;
   ctx.fillText('Ledger scrutiny', 44, 62);
-  hline(ctx, 44, 468, 94);
+  hline(ctx, 44, 468, 94, P.hair);
 
   const rows = ['Opening balance sync', 'Large cash payment', 'Year-end provision', 'Post year-end entry'];
   rows.forEach((label, i) => {
     const y = 136 + i * 68;
-    ctx.fillStyle = INK;
+    ctx.fillStyle = P.ink;
     ctx.font = `600 24px ${FONT}`;
     ctx.fillText(label, 44, y);
     const risky = i >= 1;
@@ -374,7 +406,7 @@ const drawLedger: DrawFn = (ctx) => {
     ctx.arc(448, y, 10, 0, Math.PI * 2);
     ctx.fillStyle = risky ? '#d9694f' : YELLOW;
     ctx.fill();
-    if (i < rows.length - 1) hline(ctx, 44, 468, y + 34, 'rgba(17,17,17,0.08)', 1.5);
+    if (i < rows.length - 1) hline(ctx, 44, 468, y + 34, P.hairSoft, 1.5);
   });
 };
 
@@ -390,54 +422,75 @@ const SPECS: TexSpec[] = [
   { key: 'ledger', w: 512, h: 424, draw: drawLedger },
 ];
 
+interface Entry {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  spec: TexSpec;
+  texture: THREE.CanvasTexture;
+}
+
 export interface TextureBundle {
   textures: TextureSet;
+  darkTextures: TextureSet;
   redraw: () => void;
 }
 
 export function createGlassTextures(anisotropy: number): TextureBundle {
   const scale = 2;
-  const entries = {} as Record<TextureKey, { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; spec: TexSpec; texture: THREE.CanvasTexture }>;
 
-  SPECS.forEach((spec) => {
-    const canvas = document.createElement('canvas');
-    canvas.width = spec.w * scale;
-    canvas.height = spec.h * scale;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+  const buildSet = (pal: Palette) => {
+    const entries = {} as Record<TextureKey, Entry>;
+    SPECS.forEach((spec) => {
+      const canvas = document.createElement('canvas');
+      canvas.width = spec.w * scale;
+      canvas.height = spec.h * scale;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
 
-    const texture = new THREE.CanvasTexture(canvas);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = Math.min(16, Math.max(1, anisotropy));
-    texture.minFilter = THREE.LinearMipmapLinearFilter;
-    texture.magFilter = THREE.LinearFilter;
-    texture.generateMipmaps = true;
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      texture.anisotropy = Math.min(16, Math.max(1, anisotropy));
+      texture.minFilter = THREE.LinearMipmapLinearFilter;
+      texture.magFilter = THREE.LinearFilter;
+      texture.generateMipmaps = true;
 
-    const paint = () => {
-      ctx.setTransform(scale, 0, 0, scale, 0, 0);
-      ctx.clearRect(0, 0, spec.w, spec.h);
-      spec.draw(ctx, spec.w, spec.h);
-      texture.needsUpdate = true;
-    };
-    paint();
-    entries[spec.key] = { canvas, ctx, spec, texture };
-  });
+      const paint = () => {
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        ctx.clearRect(0, 0, spec.w, spec.h);
+        spec.draw(ctx, spec.w, spec.h, pal);
+        texture.needsUpdate = true;
+      };
+      paint();
+      entries[spec.key] = { canvas, ctx, spec, texture };
+    });
 
-  const textures = {} as TextureSet;
-  (Object.keys(entries) as TextureKey[]).forEach((key) => {
-    textures[key] = entries[key].texture;
-  });
+    const set = {} as TextureSet;
+    (Object.keys(entries) as TextureKey[]).forEach((key) => {
+      set[key] = entries[key].texture;
+    });
 
-  return {
-    textures,
-    redraw: () => {
+    const redraw = () => {
       (Object.keys(entries) as TextureKey[]).forEach((key) => {
         const e = entries[key];
         e.ctx.setTransform(scale, 0, 0, scale, 0, 0);
         e.ctx.clearRect(0, 0, e.spec.w, e.spec.h);
-        e.spec.draw(e.ctx, e.spec.w, e.spec.h);
+        e.spec.draw(e.ctx, e.spec.w, e.spec.h, pal);
         e.texture.needsUpdate = true;
       });
+    };
+
+    return { set, redraw };
+  };
+
+  const light = buildSet(LIGHT_PAL);
+  const dark = buildSet(DARK_PAL);
+
+  return {
+    textures: light.set,
+    darkTextures: dark.set,
+    redraw: () => {
+      light.redraw();
+      dark.redraw();
     },
   };
 }
