@@ -167,22 +167,8 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
       aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
       className="relative flex h-8 w-[62px] shrink-0 items-center justify-between rounded-full border border-[var(--line)] bg-[var(--chip-bg)] px-2.5 transition-colors"
     >
-      <span
-        className={`absolute top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-[var(--ink)] shadow-sm transition-transform duration-300 ${
-          theme === 'dark' ? 'translate-x-[28px]' : 'translate-x-[-9px]'
-        }`}
-        style={{ left: '6px' }}
-      />
-      <Sun
-        className={`relative z-10 h-3.5 w-3.5 transition-colors ${
-          theme === 'light' ? 'text-[var(--bg)]' : 'text-[var(--muted)]'
-        }`}
-      />
-      <Moon
-        className={`relative z-10 h-3.5 w-3.5 transition-colors ${
-          theme === 'dark' ? 'text-[var(--bg)]' : 'text-[var(--muted)]'
-        }`}
-      />
+            <span        aria-hidden="true"        className={`pointer-events-none absolute top-1/2 left-2 h-5 w-5 -translate-y-1/2 rounded-full bg-[var(--ink)] shadow-sm transition-transform duration-300 ${          theme === 'dark' ? 'translate-x-[28px]' : 'translate-x-0'}`}      />
+            <Sun        aria-hidden="true"        className={`pointer-events-none relative z-10 h-3.5 w-3.5 transition-colors ${          theme === 'light' ? 'text-[var(--bg)]' : 'text-[var(--muted)]'}`}      />      <Moon        aria-hidden="true"        className={`pointer-events-none relative z-10 h-3.5 w-3.5 transition-colors ${          theme === 'dark' ? 'text-[var(--bg)]' : 'text-[var(--muted)]'}`}      />
     </button>
   );
 
