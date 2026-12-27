@@ -329,8 +329,11 @@ export default function GlassStage() {
     }
 
     /* ---------------- scroll state ---------------- */
-    let heroP = 0;
-    let finaleP = 0;
+    let heroPRaw = 0;
+    let finalePRaw = 0;
+    let heroPSmooth = 0;
+    let finalePSmooth = 0;
+    let primed = false;
     let scrollVelTarget = 0;
     let scrollVel = 0;
     let velTimer = 0;
@@ -344,7 +347,7 @@ export default function GlassStage() {
       const w = window.innerWidth;
       const h = window.innerHeight;
       aspect = w / Math.max(1, h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 1.8));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.75 : 2));
       renderer.setSize(w, h, false);
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
@@ -366,8 +369,20 @@ export default function GlassStage() {
     const tmpMatrix = new THREE.Matrix4();
 
     const updateStage = (time: number, dt: number) => {
-      const introActive = heroP < 0.985;
-      const finaleActive = finaleP > 0.015 && finaleP < 0.985;
+      if (!primed) {
+        heroPSmooth = heroPRaw;
+        finalePSmooth = finalePRaw;
+        primed = true;
+      } else {
+        heroPSmooth += (heroPRaw - heroPSmooth) * (1 - Math.exp(-dt * 14));
+        finalePSmooth += (finalePRaw - finalePSmooth) * (1 - Math.exp(-dt * 14));
+      }
+      const heroP = heroPSmooth;
+      const finaleP = finalePSmooth;
+      const hp = heroP;
+      const fp = finaleP;
+      const introActive = hp < 0.985;
+      const finaleActive = fp > 0.015 && fp < 0.985;
 
       const tornado = smoothstep(0.12, 0.42, heroP);
       const liquid = smoothstep(0.4, 0.58, heroP);
@@ -427,7 +442,7 @@ export default function GlassStage() {
           const warp = Math.max(tornado * 0.7, liquid);
           p.frontMat.uniforms.uLiquid.value = warp;
           p.rimMat.uniforms.uLiquid.value = warp;
-          const cursorOn = compact ? 0 : (1 - tornado) * (heroP < 0.3 ? 1 : 0);
+          const cursorOn = compact ? 0 : (1 - tornado) * (1 - smoothstep(0.22, 0.32, heroP));
           p.frontMat.uniforms.uCursor.value.copy(pointerWorld);
           p.rimMat.uniforms.uCursor.value.copy(pointerWorld);
           p.frontMat.uniforms.uCursorOn.value = cursorOn;
@@ -454,9 +469,17 @@ export default function GlassStage() {
       /* ---------- ribbons ---------- */
       const finalRibbon = smoothstep(0.02, 0.72, finaleP);
       let ribbonOpacity: number;
-      if (finaleActive) ribbonOpacity = 0.8 * (1 - smoothstep(0.6, 0.84, finaleP));
-      else if (!introActive) ribbonOpacity = 0.5;
-      else ribbonOpacity = 0.72 * (1 - 0.62 * smoothstep(0.42, 0.64, heroP));
+      if (finaleActive) {
+        const base = 0.8 * (1 - smoothstep(0.6, 0.84, finaleP));
+        const enter = smoothstep(0.0, 0.15, finaleP);
+        const exit = smoothstep(0.88, 0.985, finaleP);
+        ribbonOpacity = lerp(0.5, base, enter);
+        ribbonOpacity = lerp(ribbonOpacity, 0.5, exit);
+      } else if (!introActive) {
+        ribbonOpacity = lerp(0.27, 0.5, smoothstep(0.985, 1, heroP));
+      } else {
+        ribbonOpacity = 0.72 * (1 - 0.62 * smoothstep(0.42, 0.64, heroP));
+      }
 
       ribbons.forEach((r) => {
         const d = r.def;
@@ -585,7 +608,7 @@ export default function GlassStage() {
         targetZ = (compact ? 12.5 : 10.6) - 0.7 * smoothstep(0.05, 0.5, finaleP) + 0.6 * smoothstep(0.55, 0.85, finaleP);
       }
       camTarget.z = targetZ;
-      const camK = 1 - Math.exp(-dt * 3.6);
+      const camK = 1 - Math.exp(-dt * 4.6);
       camera.position.z += (camTarget.z - camera.position.z) * camK;
       const track = compact ? 0.35 : 1;
       camera.position.x += (pointer.x * 0.3 * track - camera.position.x) * camK;
@@ -646,8 +669,8 @@ export default function GlassStage() {
 
     /* ---------------- reduced motion: static composition ---------------- */
     if (reduced) {
-      heroP = 0;
-      finaleP = 0;
+      heroPRaw = 0;
+      finalePRaw = 0;
       updateStage(1.2, 1);
       // force everything to its resting place
       panels.forEach((p) => {
@@ -673,7 +696,7 @@ export default function GlassStage() {
     /* ---------------- scroll triggers: intro + finale ---------------- */
     const heroEl = document.getElementById('hero-stage');
     const finaleEl = document.getElementById('finale');
-    heroP = heroEl ? 0 : 1;
+    heroPRaw = heroEl ? 0 : 1;
 
     const heroTrigger = heroEl
       ? ScrollTrigger.create({
@@ -681,10 +704,10 @@ export default function GlassStage() {
           start: 'top top',
           end: 'bottom bottom',
           onUpdate: (self) => {
-            heroP = self.progress;
+            heroPRaw = self.progress;
           },
           onRefresh: (self) => {
-            heroP = self.progress;
+            heroPRaw = self.progress;
           },
         })
       : null;
@@ -695,10 +718,10 @@ export default function GlassStage() {
           start: 'top top',
           end: 'bottom bottom',
           onUpdate: (self) => {
-            finaleP = self.progress;
+            finalePRaw = self.progress;
           },
           onRefresh: (self) => {
-            finaleP = self.progress;
+            finalePRaw = self.progress;
           },
         })
       : null;

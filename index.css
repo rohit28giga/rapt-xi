@@ -4,10 +4,10 @@
    ========================================================================== */
 
 :root {
-  --bg: #ffffff;
+  --bg: #daddd8;
   --ink: #111111;
-  --muted: #777777;
-  --surface: #f5f5f5;
+  --muted: #5a5f5a;
+  --surface: #e6e9e4;
   --line: rgba(17, 17, 17, 0.09);
   --line-strong: rgba(17, 17, 17, 0.16);
   --accent: #dfff45;
@@ -32,10 +32,10 @@
 }
 
 [data-theme='dark'] {
-  --bg: #0b0e0c;
+  --bg: #202321;
   --ink: #f2f5ef;
   --muted: #9aa39b;
-  --surface: #141915;
+  --surface: #2a2d2a;
   --line: rgba(255, 255, 255, 0.11);
   --line-strong: rgba(255, 255, 255, 0.2);
 
@@ -500,4 +500,39 @@ body {
 @media (max-width: 640px) {
   .showcase { border-radius: 22px; }
   .liquid-cursor { display: none; }
+}
+
+/* ---------- pinned feature journey ---------- */
+.fj-pin { position: relative; }
+.fj-copy { will-change: transform, opacity; }
+.fj-pane { position: absolute; inset: 0; opacity: 0; visibility: hidden; will-change: transform, opacity; }
+.fj-pane:first-child { opacity: 1; visibility: visible; }
+.fj-stage { position: relative; min-height: 320px; }
+.fj-fit { transform-origin: top left; }
+.fj-bar-track {
+  display: block;
+  height: 3px;
+  flex: 1 1 0;
+  border-radius: 999px;
+  background: var(--line-strong);
+  overflow: hidden;
+}
+.fj-bar {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+/* reduced motion: stack panes, no pin */
+@media (prefers-reduced-motion: reduce) {
+  .fj-pin { position: relative !important; height: auto !important; overflow: visible !important; }
+  .fj-copies { position: relative !important; }
+  .fj-copy { position: relative !important; opacity: 1 !important; visibility: visible !important; transform: none !important; margin-bottom: 2rem; }
+  .fj-pane { position: relative !important; opacity: 1 !important; visibility: visible !important; transform: none !important; margin-bottom: 2rem; }
+  .fj-stage { min-height: auto !important; }
+  .fj-fit { transform: none !important; }
+  .fj-bar { display: none !important; }
 }

@@ -370,7 +370,7 @@ export function createGlassTextures(anisotropy: number): TextureBundle {
 
     const texture = new THREE.CanvasTexture(canvas);
     texture.colorSpace = THREE.SRGBColorSpace;
-    texture.anisotropy = Math.min(8, Math.max(1, anisotropy));
+    texture.anisotropy = Math.min(16, Math.max(1, anisotropy));
     texture.minFilter = THREE.LinearMipmapLinearFilter;
     texture.magFilter = THREE.LinearFilter;
     texture.generateMipmaps = true;

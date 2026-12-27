@@ -1,6 +1,7 @@
 import React from 'react';
 import { Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { PRODUCT_URL, scrollToHash } from '../lib/anim';
+import { scrollToFeature } from '../lib/features';
 
 interface FooterProps {
   onNavigate?: (path: string) => void;
@@ -22,7 +23,11 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, currentRoute = '/' }) => {
     if (isLanding) return;
     e.preventDefault();
     go('/');
-    scrollToHash(hash, 260);
+    if (hash.startsWith('#feature-')) {
+      scrollToFeature(hash.replace('#feature-', ''), 300);
+    } else {
+      scrollToHash(hash, 260);
+    }
   };
 
   return (
@@ -55,23 +60,28 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, currentRoute = '/' }) => {
             <h4 className="mono-label">Platform</h4>
             <ul className="mt-4 space-y-2.5 text-[0.86rem]">
               <li>
-                <a href="#gst-reconciliation" onClick={(e) => onAnchor(e, '#gst-reconciliation')} className={footerLink}>
+                <a href="#feature-gst-reconciliation" onClick={(e) => onAnchor(e, '#feature-gst-reconciliation')} className={footerLink}>
                   GST reconciliation
                 </a>
               </li>
               <li>
-                <a href="#tds-reconciliation" onClick={(e) => onAnchor(e, '#tds-reconciliation')} className={footerLink}>
+                <a href="#feature-tds-reconciliation" onClick={(e) => onAnchor(e, '#feature-tds-reconciliation')} className={footerLink}>
                   TDS reconciliation
                 </a>
               </li>
               <li>
-                <a href="#financial-reporting" onClick={(e) => onAnchor(e, '#financial-reporting')} className={footerLink}>
-                  Financial reporting
+                <a href="#feature-itr-workpapers" onClick={(e) => onAnchor(e, '#feature-itr-workpapers')} className={footerLink}>
+                  ITR workpapers
                 </a>
               </li>
               <li>
-                <a href="#workpapers" onClick={(e) => onAnchor(e, '#workpapers')} className={footerLink}>
-                  Workpapers
+                <a href="#feature-tax-audit" onClick={(e) => onAnchor(e, '#feature-tax-audit')} className={footerLink}>
+                  Tax audit
+                </a>
+              </li>
+              <li>
+                <a href="#feature-schedule-iii" onClick={(e) => onAnchor(e, '#feature-schedule-iii')} className={footerLink}>
+                  Schedule III
                 </a>
               </li>
               <li>

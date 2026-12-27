@@ -9,10 +9,7 @@ import TeamSection from './components/TeamSection';
 import Pricing from './components/Pricing';
 import HeroExperience from './components/HeroExperience';
 import LiquidCursor from './components/LiquidCursor';
-import { GstSection, TdsSection, ReportingSection } from './components/landing/SolutionsA';
-import { AuditSection, WorkpapersSection, ExceptionsSection } from './components/landing/SolutionsB';
-import { IrlSection, BooksSection, ControlSection } from './components/landing/SolutionsC';
-import FirmSection from './components/landing/FirmSection';
+import FeatureJourney from './components/landing/FeatureJourney';
 import FinaleSection from './components/landing/FinaleSection';
 import { ensureGsap } from './lib/anim';
 
@@ -62,7 +59,7 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen bg-[var(--bg)] font-sans text-[var(--ink)]">
+    <div className="relative min-h-screen font-sans text-[var(--ink)]">
       <AnnouncementBanner />
       <Navbar onNavigate={handleNavigate} currentRoute={currentRoute} />
 
@@ -75,16 +72,7 @@ const App: React.FC = () => {
 
           <main className="relative z-10">
             <HeroExperience />
-            <GstSection />
-            <TdsSection />
-            <ReportingSection />
-            <AuditSection />
-            <WorkpapersSection />
-            <ExceptionsSection />
-            <IrlSection />
-            <BooksSection />
-            <ControlSection />
-            <FirmSection />
+            <FeatureJourney />
             <Pricing onNavigate={handleNavigate} />
             <FinaleSection onNavigate={handleNavigate} />
             <TeamSection embedded />

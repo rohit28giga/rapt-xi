@@ -119,7 +119,7 @@ void main() {
   float rimBand = smoothstep(0.14, 0.02, abs(d + 0.05));
   glass = mix(glass, vec3(0.874, 1.0, 0.271), uAccent * rimBand * 0.5);
 
-  float baseA = 0.58 + rimBand * 0.16 + fres * 0.1;
+  float baseA = 0.62 + rimBand * 0.16 + fres * 0.1;
   vec3 col = glass;
   float alpha = baseA;
 

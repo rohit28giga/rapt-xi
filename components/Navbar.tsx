@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
 import { PRODUCT_URL, prefersReducedMotion, scrollToHash } from '../lib/anim';
+import { scrollToFeature } from '../lib/features';
 
 interface NavbarProps {
   onNavigate: (path: string) => void;
@@ -14,19 +15,18 @@ interface MenuItem {
 }
 
 const solutionsMenu: MenuItem[] = [
-  { label: 'GST reconciliation', href: '#gst-reconciliation', kind: 'hash' },
-  { label: 'TDS reconciliation', href: '#tds-reconciliation', kind: 'hash' },
-  { label: 'Financial reporting', href: '#financial-reporting', kind: 'hash' },
-  { label: 'Tax audit & ledger scrutiny', href: '#tax-audit', kind: 'hash' },
-  { label: 'Audit-ready workpapers', href: '#workpapers', kind: 'hash' },
-  { label: 'Exceptions & client queries', href: '#exceptions', kind: 'hash' },
-  { label: 'Information request list', href: '#information-requests', kind: 'hash' },
-  { label: 'Works with your books', href: '#books', kind: 'hash' },
+  { label: 'GST reconciliation', href: '#feature-gst-reconciliation', kind: 'hash' },
+  { label: 'TDS reconciliation', href: '#feature-tds-reconciliation', kind: 'hash' },
+  { label: 'ITR workpapers', href: '#feature-itr-workpapers', kind: 'hash' },
+  { label: 'Tax audit', href: '#feature-tax-audit', kind: 'hash' },
+  { label: 'Schedule III', href: '#feature-schedule-iii', kind: 'hash' },
+  { label: 'Ledger scrutiny', href: '#feature-ledger-scrutiny', kind: 'hash' },
+  { label: 'Information requests', href: '#feature-information-requests', kind: 'hash' },
+  { label: 'Audit-ready workpapers', href: '#feature-audit-workpapers', kind: 'hash' },
+  { label: 'Client queries', href: '#feature-client-queries', kind: 'hash' },
 ];
 
 const resourcesMenu: MenuItem[] = [
-  { label: 'Accuracy & professional control', href: '#control', kind: 'hash' },
-  { label: 'Built for CA firms', href: '#firms', kind: 'hash' },
   { label: 'Pricing', href: '#pricing', kind: 'hash' },
   { label: 'Team', href: '/team', kind: 'route' },
 ];
@@ -111,6 +111,16 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
     }
     if (item.kind === 'route') {
       onNavigate(item.href);
+      return;
+    }
+    if (item.href.startsWith('#feature-')) {
+      const id = item.href.replace('#feature-', '');
+      if (isLanding) {
+        scrollToFeature(id, 0);
+      } else {
+        onNavigate('/');
+        scrollToFeature(id, 260);
+      }
       return;
     }
     if (isLanding) {
