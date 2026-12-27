@@ -181,6 +181,7 @@ body {
   box-shadow: 0 16px 40px -18px rgba(17, 17, 17, 0.24), var(--glass-inner);
   -webkit-backdrop-filter: blur(16px) saturate(1.5);
   backdrop-filter: blur(16px) saturate(1.5);
+  transition: background-color 0.4s ease, border-color 0.4s ease;
 }
 [data-theme='dark'] .glass-pill {
   box-shadow: 0 16px 44px -18px rgba(0, 0, 0, 0.65), var(--glass-inner);
@@ -307,12 +308,19 @@ body {
 }
 
 /* ---------- 3D stage layer ---------- */
+/* A small canvas on the top of the page. It holds no graphics: the WebGL
+   glass stage is removed so the page stays plain. */
 .glass-stage {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   transition: opacity 0.4s ease;
+}
+.glass-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .glass-stage.is-front {
   z-index: 30;
