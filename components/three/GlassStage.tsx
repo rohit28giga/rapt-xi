@@ -32,3 +32,4 @@ const HeroFloatCards: React.FC = () => (
 );
 
 export default HeroFloatCards;
+export { HeroFloatCards as GlassStage };
