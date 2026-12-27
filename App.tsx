@@ -9,6 +9,7 @@ import TeamSection from './components/TeamSection';
 import HeroExperience from './components/HeroExperience';
 import FeatureJourney from './components/landing/FeatureJourney';
 import FinaleSection from './components/landing/FinaleSection';
+import HeroFloatCards from './components/three/GlassStage';
 import { ensureGsap } from './lib/anim';
 
 const PageBackdrop: React.FC = () => (
@@ -52,6 +53,7 @@ const App: React.FC = () => {
       {isLanding ? (
         <main className="relative z-10">
           <HeroExperience />
+          <HeroFloatCards />
           <FeatureJourney />
           <FinaleSection onNavigate={handleNavigate} />
           <TeamSection embedded />
