@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
 import GstShowcase from './showcases/GstShowcase';
+import HeroFloatCards from './three/HeroFloatCards';
 import { useScene } from '../lib/anim';
 
 /**
@@ -17,6 +18,7 @@ const HeroExperience: React.FC = () => {
     const wordmark = root.querySelector('.hero-wordmark-wrap');
     const hint = root.querySelector('.scroll-hint');
     const ui = root.querySelector('.constructed-ui');
+    const floats = root.querySelector('.hero-float-backdrop');
     if (!wordmark || !ui) return;
 
     const tl = g.timeline({
@@ -30,6 +32,7 @@ const HeroExperience: React.FC = () => {
     });
 
     tl.to(hint, { autoAlpha: 0, y: 24, duration: 0.1 }, 0.02)
+      .to(floats, { autoAlpha: 0, duration: 0.18 }, 0.1)
       .to(
         wordmark,
         {
@@ -68,6 +71,9 @@ const HeroExperience: React.FC = () => {
             Rapt XI
           </h1>
         </div>
+
+        {/* Floating glass cards orbiting the wordmark */}
+        <HeroFloatCards />
 
         {/* Scroll hint */}
         <div className="scroll-hint pointer-events-none absolute bottom-7 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3">

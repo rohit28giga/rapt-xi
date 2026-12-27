@@ -10,12 +10,14 @@ const cards = [
 ];
 
 const HeroFloatCards: React.FC = () => (
-  <div className="hero-float-backdrop" aria-hidden="true">
-    {cards.map((label, i) => (
-      <div key={label} className={`hero-float-card hero-float-card-${i + 1}`}>
-        {label}
-      </div>
-    ))}
+  <div className="hero-float-backdrop">
+    <div className="hero-float-cards" aria-hidden="true">
+      {cards.map((label, i) => (
+        <div key={label} className={`hero-float-card hero-float-card-${i + 1}`}>
+          {label}
+        </div>
+      ))}
+    </div>
     <a
       href={PRODUCT_URL}
       target="_blank"
