@@ -10,6 +10,8 @@ import {
   BLOB_FRAG,
   FRAG_VERT,
   FRAG_FRAG,
+  QUAD_VERT,
+  BLUR_FRAG,
 } from './glassShaders';
 import { prefersReducedMotion } from '../../lib/anim';
 
@@ -30,39 +32,81 @@ interface PanelDef {
   rx: number;
   ry: number;
   accent?: number;
+  order: number;
 }
 
-/* Desktop positions mirror the approved hero composition. */
+/* Desktop composition mirrors the approved 1600x900 hero references. */
 const DESKTOP_PANELS: PanelDef[] = [
-  { key: 'gst', w: 2.1, h: 1.739, x: -4.45, y: 1.25, z: 1.1, rz: 0.1, rx: 0.06, ry: 0.22, accent: 0.22 },
-  { key: 'tds', w: 2.45, h: 0.766, x: -4.0, y: -1.25, z: 1.25, rz: -0.05, rx: -0.05, ry: 0.28, accent: 0.3 },
-  { key: 'schedule', w: 2.0, h: 1.66, x: -0.75, y: 2.05, z: 0.3, rz: 0.14, rx: 0.1, ry: -0.22, accent: 0.22 },
-  { key: 'chart', w: 1.95, h: 1.619, x: 4.45, y: 1.62, z: 0.8, rz: -0.11, rx: 0.04, ry: -0.28, accent: 0.26 },
-  { key: 'form3cd', w: 1.95, h: 1.619, x: 4.75, y: -0.6, z: 1.0, rz: 0.06, rx: -0.06, ry: -0.25, accent: 0.16 },
-  { key: 'figures', w: 1.95, h: 1.661, x: 3.15, y: -2.15, z: 1.4, rz: 0.05, rx: -0.08, ry: -0.18, accent: 0.34 },
-  { key: 'ledger', w: 1.5, h: 1.242, x: -2.35, y: -2.75, z: 0.6, rz: -0.15, rx: 0.08, ry: 0.24, accent: 0.1 },
+  { key: 'gst', w: 2.45, h: 1.84, x: -4.26, y: 1.13, z: 1.1, rz: 0.08, rx: 0.05, ry: 0.22, accent: 0.24, order: 3 },
+  { key: 'tds', w: 2.63, h: 0.72, x: -4.41, y: -1.23, z: 1.25, rz: -0.04, rx: -0.05, ry: 0.26, accent: 0.3, order: 4 },
+  { key: 'schedule', w: 2.39, h: 1.91, x: -0.37, y: 1.6, z: 0.3, rz: 0.11, rx: 0.06, ry: -0.16, accent: 0.22, order: 1 },
+  { key: 'chart', w: 2.53, h: 1.62, x: 3.93, y: 1.39, z: 0.8, rz: 0.06, rx: 0.04, ry: -0.22, accent: 0.26, order: 1 },
+  { key: 'form3cd', w: 2.47, h: 1.59, x: 4.61, y: -0.66, z: 1.0, rz: -0.07, rx: -0.05, ry: -0.2, accent: 0.16, order: 2 },
+  { key: 'figures', w: 2.38, h: 1.56, x: 2.9, y: -2.14, z: 1.4, rz: 0.08, rx: -0.07, ry: -0.18, accent: 0.34, order: 5 },
+  { key: 'ledger', w: 2.03, h: 1.41, x: -2.4, y: -2.5, z: 0.6, rz: -0.09, rx: 0.05, ry: 0.2, accent: 0.1, order: 6 },
 ];
 
 /* Compact layout: fewer objects, closer to the wordmark. */
 const COMPACT_PANELS: PanelDef[] = [
-  { key: 'gst', w: 1.5, h: 1.243, x: -1.25, y: 1.75, z: 0.6, rz: 0.08, rx: 0.05, ry: 0.2, accent: 0.22 },
-  { key: 'chart', w: 1.35, h: 1.12, x: 1.35, y: 2.55, z: 0.35, rz: -0.1, rx: 0.04, ry: -0.22, accent: 0.26 },
-  { key: 'form3cd', w: 1.3, h: 1.08, x: -0.55, y: 3.05, z: 0.1, rz: 0.05, rx: 0.04, ry: 0.1, accent: 0.16 },
-  { key: 'schedule', w: 1.15, h: 0.954, x: -0.55, y: -3.1, z: 0.35, rz: 0.06, rx: -0.05, ry: -0.16, accent: 0.22 },
-  { key: 'tds', w: 1.9, h: 0.594, x: -1.0, y: -1.85, z: 0.8, rz: -0.06, rx: -0.04, ry: 0.25, accent: 0.3 },
-  { key: 'figures', w: 1.4, h: 1.193, x: 1.3, y: -2.25, z: 1.0, rz: 0.06, rx: -0.05, ry: -0.18, accent: 0.34 },
+  { key: 'gst', w: 1.7, h: 1.276, x: -1.05, y: 1.6, z: 0.6, rz: 0.07, rx: 0.05, ry: 0.2, accent: 0.24, order: 3 },
+  { key: 'chart', w: 1.65, h: 1.057, x: 1.2, y: 2.85, z: 0.3, rz: 0.06, rx: 0.04, ry: -0.2, accent: 0.26, order: 1 },
+  { key: 'form3cd', w: 1.5, h: 0.967, x: -0.35, y: 3.35, z: 0.0, rz: -0.06, rx: 0.04, ry: 0.08, accent: 0.16, order: 2 },
+  { key: 'schedule', w: 1.4, h: 1.12, x: -0.35, y: -3.25, z: 0.35, rz: 0.08, rx: -0.05, ry: -0.14, accent: 0.22, order: 1 },
+  { key: 'tds', w: 2.3, h: 0.629, x: -0.85, y: -1.95, z: 0.8, rz: -0.03, rx: -0.04, ry: 0.24, accent: 0.3, order: 4 },
+  { key: 'figures', w: 1.55, h: 1.017, x: 1.15, y: -2.45, z: 1.0, rz: 0.06, rx: -0.05, ry: -0.18, accent: 0.34, order: 5 },
 ];
 
-function mulberry32(seed: number) {
-  let a = seed;
-  return () => {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+/* Small floating glass pieces in the background (rounded rects + capsules). */
+interface FragDef {
+  x: number;
+  y: number;
+  z: number;
+  w: number;
+  h: number;
+  rz: number;
+  tint: number;
 }
+
+const DESKTOP_FRAGMENTS: FragDef[] = [
+  { x: -5.71, y: 3.08, z: -0.5, w: 0.62, h: 0.18, rz: -0.55, tint: 0 },
+  { x: -6.42, y: 2.43, z: 0.8, w: 0.46, h: 0.17, rz: -0.5, tint: 1 },
+  { x: -6.31, y: -0.02, z: -0.8, w: 0.64, h: 0.42, rz: 0.12, tint: 0 },
+  { x: -1.25, y: 2.09, z: 0.2, w: 0.33, h: 0.13, rz: -0.6, tint: 0 },
+  { x: 2.55, y: 2.74, z: -0.3, w: 0.46, h: 0.16, rz: -0.35, tint: 0 },
+  { x: 5.85, y: 2.83, z: 0.4, w: 0.62, h: 0.18, rz: -0.4, tint: 0 },
+  { x: 5.87, y: 1.51, z: -0.6, w: 0.3, h: 0.12, rz: 0.25, tint: 0 },
+  { x: -1.09, y: 2.42, z: 0.0, w: 0.28, h: 0.11, rz: -0.5, tint: 0 },
+  { x: 1.53, y: 1.04, z: 0.5, w: 0.29, h: 0.11, rz: 0.35, tint: 0 },
+  { x: 3.29, y: 3.28, z: -1.0, w: 0.31, h: 0.12, rz: 0.3, tint: 0 },
+  { x: -6.49, y: -1.36, z: 0.3, w: 0.32, h: 0.12, rz: -0.3, tint: 0 },
+  { x: -5.18, y: -2.66, z: 0.2, w: 0.64, h: 0.44, rz: -0.15, tint: 1 },
+  { x: -1.0, y: -1.62, z: -1.2, w: 0.39, h: 0.15, rz: 0.65, tint: 0 },
+  { x: 0.51, y: -2.04, z: 0.3, w: 0.43, h: 0.14, rz: -0.5, tint: 0 },
+  { x: 0.89, y: -2.51, z: 0.6, w: 0.37, h: 0.13, rz: -0.35, tint: 1 },
+  { x: 4.64, y: -2.04, z: -0.4, w: 0.46, h: 0.16, rz: -0.3, tint: 0 },
+  { x: 5.4, y: -2.55, z: 0.5, w: 0.32, h: 0.12, rz: -0.6, tint: 0 },
+  { x: 4.51, y: -0.94, z: -0.7, w: 0.37, h: 0.13, rz: 0.5, tint: 0 },
+  { x: 6.12, y: -0.17, z: 0.2, w: 0.3, h: 0.12, rz: 0.2, tint: 0 },
+  { x: 1.19, y: -0.77, z: -0.9, w: 0.31, h: 0.12, rz: -0.35, tint: 0 },
+  { x: -5.93, y: 1.19, z: -0.3, w: 0.25, h: 0.1, rz: 0.3, tint: 0 },
+  { x: 4.16, y: 3.15, z: -0.6, w: 0.34, h: 0.13, rz: 0.35, tint: 0 },
+];
+
+const COMPACT_FRAGMENTS: FragDef[] = [
+  { x: -1.75, y: 3.9, z: -0.5, w: 0.5, h: 0.16, rz: -0.5, tint: 0 },
+  { x: 1.7, y: 3.5, z: 0.4, w: 0.42, h: 0.14, rz: 0.4, tint: 1 },
+  { x: -1.6, y: 1.9, z: 0.2, w: 0.32, h: 0.12, rz: 0.3, tint: 0 },
+  { x: 1.8, y: 0.9, z: -0.4, w: 0.4, h: 0.14, rz: -0.3, tint: 0 },
+  { x: -1.85, y: -0.6, z: 0.5, w: 0.36, h: 0.13, rz: 0.5, tint: 0 },
+  { x: 1.75, y: -1.2, z: -0.2, w: 0.5, h: 0.16, rz: 0.35, tint: 1 },
+  { x: -0.9, y: 4.9, z: 0.0, w: 0.34, h: 0.12, rz: -0.4, tint: 0 },
+  { x: 1.1, y: 4.7, z: -0.8, w: 0.46, h: 0.15, rz: 0.5, tint: 0 },
+  { x: -1.5, y: -4.6, z: 0.3, w: 0.48, h: 0.16, rz: -0.3, tint: 0 },
+  { x: 1.65, y: -4.3, z: -0.5, w: 0.36, h: 0.12, rz: 0.45, tint: 1 },
+  { x: 0.6, y: -5.0, z: 0.1, w: 0.32, h: 0.12, rz: -0.5, tint: 0 },
+  { x: -1.9, y: 2.9, z: -0.9, w: 0.3, h: 0.11, rz: 0.2, tint: 0 },
+  { x: 1.6, y: 2.4, z: 0.6, w: 0.34, h: 0.12, rz: -0.3, tint: 0 },
+];
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smoothstep = (a: number, b: number, x: number) => {
@@ -70,6 +114,9 @@ const smoothstep = (a: number, b: number, x: number) => {
   return t * t * (3 - 2 * t);
 };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+
+const BG_LIGHT = new THREE.Color(0xeff1f0);
+const BG_DARK = new THREE.Color(0x161a18);
 
 export default function GlassStage() {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -83,6 +130,7 @@ export default function GlassStage() {
     const reduced = prefersReducedMotion();
     const compact = window.innerWidth < 1024;
     const defs = compact ? COMPACT_PANELS : DESKTOP_PANELS;
+    const fragDefs = compact ? COMPACT_FRAGMENTS : DESKTOP_FRAGMENTS;
 
     /* ---------------- renderer ---------------- */
     let renderer: THREE.WebGLRenderer;
@@ -110,28 +158,45 @@ export default function GlassStage() {
 
     /* ---------------- shared assets ---------------- */
     const bundle = createGlassTextures(renderer.capabilities.getMaxAnisotropy());
-    disposables.push(bundle.textures.gst); // one texture is enough to flag; dispose all below
     (Object.keys(bundle.textures) as TextureKey[]).forEach((k) => disposables.push(bundle.textures[k]));
+    (Object.keys(bundle.darkTextures) as TextureKey[]).forEach((k) => disposables.push(bundle.darkTextures[k]));
 
     const planeGeo = new THREE.PlaneGeometry(1, 1);
     disposables.push(planeGeo);
 
     let darkMode = document.documentElement.dataset.theme === 'dark';
 
-    const themeObs = new MutationObserver(() => {
-      darkMode = document.documentElement.dataset.theme === 'dark';
-      applyTheme();
+    /* ---------------- backdrop blur pipeline ---------------- */
+    const rtOpts: THREE.RenderTargetOptions = {
+      depthBuffer: false,
+      stencilBuffer: false,
+      minFilter: THREE.LinearFilter,
+      magFilter: THREE.LinearFilter,
+    };
+    const rtA = new THREE.WebGLRenderTarget(2, 2, rtOpts);
+    const rtB = new THREE.WebGLRenderTarget(2, 2, rtOpts);
+    const rtC = new THREE.WebGLRenderTarget(2, 2, rtOpts);
+    const quadGeo = new THREE.PlaneGeometry(2, 2);
+    const quadCam = new THREE.Camera();
+    const blurMat = new THREE.ShaderMaterial({
+      vertexShader: QUAD_VERT,
+      fragmentShader: BLUR_FRAG,
+      uniforms: { uTex: { value: null }, uDir: { value: new THREE.Vector2() } },
+      depthTest: false,
+      depthWrite: false,
     });
-    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    const quadScene = new THREE.Scene();
+    quadScene.add(new THREE.Mesh(quadGeo, blurMat));
+    disposables.push(rtA, rtB, rtC, quadGeo, blurMat);
+    let rtW = 2;
+    let rtH = 2;
 
     /* ---------------- panels ---------------- */
     interface PanelRT {
       def: PanelDef;
       group: THREE.Group;
       frontMat: THREE.ShaderMaterial;
-      rimMat: THREE.ShaderMaterial;
       base: THREE.Vector3;
-      baseRot: THREE.Euler;
       cur: THREE.Vector3;
       curRot: THREE.Euler;
       phase: number;
@@ -140,12 +205,17 @@ export default function GlassStage() {
 
     const panels: PanelRT[] = defs.map((def, index) => {
       const group = new THREE.Group();
+      // remove perspective magnification from the base position so every card
+      // lands on its reference screen fraction regardless of its depth
+      const zc = (10.6 - def.z) / 10.6;
 
       const frontMat = new THREE.ShaderMaterial({
         vertexShader: PANEL_VERT,
         fragmentShader: PANEL_FRAG,
         uniforms: {
           uMap: { value: bundle.textures[def.key] },
+          uBackdrop: { value: rtC.texture },
+          uResolution: { value: new THREE.Vector2(1, 1) },
           uTime: { value: 0 },
           uOpacity: { value: 1 },
           uAccent: { value: def.accent ?? 0.2 },
@@ -160,48 +230,21 @@ export default function GlassStage() {
         depthTest: false,
         side: THREE.DoubleSide,
       });
-
-      const rimMat = new THREE.ShaderMaterial({
-        vertexShader: PANEL_VERT,
-        fragmentShader: PANEL_FRAG,
-        uniforms: {
-          uMap: { value: bundle.textures[def.key] },
-          uTime: { value: 0 },
-          uOpacity: { value: 0.5 },
-          uAccent: { value: (def.accent ?? 0.2) + 0.25 },
-          uHasMap: { value: 0 },
-          uLiquid: { value: 0 },
-          uDark: { value: 0 },
-          uCursor: { value: new THREE.Vector2(99, 99) },
-          uCursorOn: { value: 0 },
-        },
-        transparent: true,
-        depthWrite: false,
-        depthTest: false,
-        side: THREE.DoubleSide,
-      });
-      disposables.push(frontMat, rimMat);
-
-      const rim = new THREE.Mesh(planeGeo, rimMat);
-      rim.scale.set(def.w * 1.02, def.h * 1.026, 1);
-      rim.position.z = -0.09;
-      rim.renderOrder = 2;
+      disposables.push(frontMat);
 
       const front = new THREE.Mesh(planeGeo, frontMat);
       front.scale.set(def.w, def.h, 1);
-      front.renderOrder = 3;
+      front.renderOrder = 10 + def.order;
 
-      group.add(rim, front);
+      group.add(front);
       world.add(group);
 
       return {
         def,
         group,
         frontMat,
-        rimMat,
-        base: new THREE.Vector3(def.x, def.y, def.z),
-        baseRot: new THREE.Euler(def.rx, def.ry, def.rz),
-        cur: new THREE.Vector3(def.x, def.y, def.z),
+        base: new THREE.Vector3(def.x * zc, def.y * zc, def.z),
+        cur: new THREE.Vector3(def.x * zc, def.y * zc, def.z),
         curRot: new THREE.Euler(def.rx, def.ry, def.rz),
         phase: index * 1.37 + 0.4,
         index,
@@ -209,17 +252,21 @@ export default function GlassStage() {
     });
 
     /* ---------------- theme: glass + card content swap ---------------- */
+    let fragMat: THREE.ShaderMaterial | null = null;
     const applyTheme = () => {
       const set = darkMode ? bundle.darkTextures : bundle.textures;
       const dk = darkMode ? 1 : 0;
       panels.forEach((p) => {
         p.frontMat.uniforms.uMap.value = set[p.def.key];
-        p.rimMat.uniforms.uMap.value = set[p.def.key];
         p.frontMat.uniforms.uDark.value = dk;
-        p.rimMat.uniforms.uDark.value = dk;
       });
+      if (fragMat) fragMat.uniforms.uDark.value = dk;
     };
-    applyTheme();
+    const themeObs = new MutationObserver(() => {
+      darkMode = document.documentElement.dataset.theme === 'dark';
+      applyTheme();
+    });
+    themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
     /* ---------------- liquid blob ---------------- */
     const blobGeo = new THREE.IcosahedronGeometry(1, compact ? 8 : 12);
@@ -239,64 +286,52 @@ export default function GlassStage() {
       side: THREE.FrontSide,
     });
     const blob = new THREE.Mesh(blobGeo, blobMat);
-    blob.renderOrder = 1;
+    blob.renderOrder = 5;
     blob.visible = false;
     blob.frustumCulled = false;
     world.add(blob);
     disposables.push(blobGeo, blobMat);
 
     /* ---------------- glass fragments ---------------- */
-    const FRAG_COUNT = compact ? 110 : 220;
-    const rnd = mulberry32(20261226);
-    const fragGeo = new THREE.OctahedronGeometry(0.108, 0);
+    const FRAG_COUNT = fragDefs.length;
+    const fragGeo = new THREE.PlaneGeometry(1, 1);
     const tintArray = new Float32Array(FRAG_COUNT);
-    for (let i = 0; i < FRAG_COUNT; i++) tintArray[i] = rnd() < 0.24 ? 1 : 0;
+    for (let i = 0; i < FRAG_COUNT; i++) tintArray[i] = fragDefs[i].tint;
     fragGeo.setAttribute('aTint', new THREE.InstancedBufferAttribute(tintArray, 1));
 
-    const fragMat = new THREE.ShaderMaterial({
+    fragMat = new THREE.ShaderMaterial({
       vertexShader: FRAG_VERT,
       fragmentShader: FRAG_FRAG,
-      uniforms: { uOpacity: { value: 0 } },
+      uniforms: { uOpacity: { value: 1 }, uDark: { value: darkMode ? 1 : 0 } },
       transparent: true,
       depthWrite: false,
       depthTest: false,
     });
+    applyTheme();
     const frags = new THREE.InstancedMesh(fragGeo, fragMat, FRAG_COUNT);
     frags.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     frags.frustumCulled = false;
-    frags.renderOrder = 4;
-    frags.visible = false;
+    frags.renderOrder = 1;
+    frags.layers.set(1); // backdrop pass + main pass
     world.add(frags);
     disposables.push(fragGeo, fragMat);
 
     interface FragParam {
-      sx: number;
-      sy: number;
-      sz: number;
+      phase: number;
       radius: number;
       y0: number;
       angle: number;
       speed: number;
       spin: number;
-      scale: number;
-      phase: number;
     }
-    const fragParams: FragParam[] = [];
-    for (let i = 0; i < FRAG_COUNT; i++) {
-      const src = defs[Math.floor(rnd() * defs.length)];
-      fragParams.push({
-        sx: src.x + (rnd() - 0.5) * src.w * 1.1,
-        sy: src.y + (rnd() - 0.5) * src.h * 1.1,
-        sz: src.z + (rnd() - 0.5) * 0.6,
-        radius: rnd(),
-        y0: rnd() * 2 - 1,
-        angle: rnd() * Math.PI * 2,
-        speed: 0.5 + rnd() * 1.3,
-        spin: 0.6 + rnd() * 1.8,
-        scale: 0.55 + rnd() * 0.95,
-        phase: rnd() * Math.PI * 2,
-      });
-    }
+    const fragParams: FragParam[] = fragDefs.map((_, i) => ({
+      phase: i * 1.618 + 0.3,
+      radius: (i * 0.618) % 1,
+      y0: ((i % 7) / 3.5) - 1,
+      angle: i * 2.399,
+      speed: 0.5 + ((i * 7) % 5) / 5,
+      spin: 0.6 + ((i * 3) % 7) / 7,
+    }));
 
     /* ---------------- scroll state ---------------- */
     let heroPRaw = 0;
@@ -317,7 +352,8 @@ export default function GlassStage() {
       const w = window.innerWidth;
       const h = window.innerHeight;
       aspect = w / Math.max(1, h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, compact ? 1.75 : 2));
+      const pr = Math.min(window.devicePixelRatio || 1, compact ? 1.75 : 2);
+      renderer.setPixelRatio(pr);
       renderer.setSize(w, h, false);
       camera.aspect = aspect;
       camera.updateProjectionMatrix();
@@ -326,8 +362,42 @@ export default function GlassStage() {
       } else {
         world.scale.setScalar(Math.min(0.94, Math.max(0.55, aspect / 1.62)));
       }
+      rtW = Math.max(2, Math.floor(w * pr * 0.5));
+      rtH = Math.max(2, Math.floor(h * pr * 0.5));
+      rtA.setSize(rtW, rtH);
+      rtB.setSize(rtW, rtH);
+      rtC.setSize(rtW, rtH);
+      panels.forEach((p) => p.frontMat.uniforms.uResolution.value.set(w * pr, h * pr));
     };
     applySize();
+
+    /* ---------------- render: backdrop blur + main frame ---------------- */
+    let lastFront: boolean | null = null;
+
+    const renderAll = () => {
+      // 1. background layer (fragments) into a half-res target
+      renderer.setClearColor(darkMode ? BG_DARK : BG_LIGHT, 1);
+      camera.layers.set(1);
+      renderer.setRenderTarget(rtA);
+      renderer.render(scene, camera);
+
+      // 2. separable gaussian blur
+      blurMat.uniforms.uTex.value = rtA.texture;
+      blurMat.uniforms.uDir.value.set(1.5 / rtW, 0);
+      renderer.setRenderTarget(rtB);
+      renderer.render(quadScene, quadCam);
+      blurMat.uniforms.uTex.value = rtB.texture;
+      blurMat.uniforms.uDir.value.set(0, 1.5 / rtH);
+      renderer.setRenderTarget(rtC);
+      renderer.render(quadScene, quadCam);
+
+      // 3. visible frame: fragments + liquid + refracting glass cards
+      renderer.setRenderTarget(null);
+      renderer.setClearColor(0x000000, 0);
+      camera.layers.set(0);
+      camera.layers.enable(1);
+      renderer.render(scene, camera);
+    };
 
     /* ---------------- per-frame update ---------------- */
     const camTarget = { z: compact ? 12.5 : 10.6 };
@@ -351,6 +421,8 @@ export default function GlassStage() {
       const finaleP = finalePSmooth;
       const hp = heroP;
       const fp = finaleP;
+      // keep the horizontal composition tied to viewport width (design aspect 16:9)
+      const xk = compact ? 1 : aspect / 1.7778;
       const introActive = hp < 0.985;
       const finaleActive = fp > 0.015 && fp < 0.985;
 
@@ -367,28 +439,28 @@ export default function GlassStage() {
       panels.forEach((p) => {
         const i = p.index;
         let opacity = 0;
-        const sp = tmpVec.set(p.def.x, p.def.y, p.def.z);
-        let rotX = p.def.rx + Math.sin(time * 0.28 + p.phase) * 0.05;
-        let rotY = p.def.ry + Math.sin(time * 0.24 + p.phase * 0.7) * 0.13;
-        let rotZ = p.def.rz + Math.sin(time * 0.31 + p.phase) * 0.035;
+        const sp = tmpVec.set(p.base.x * xk, p.base.y, p.def.z);
+        let rotX = p.def.rx + Math.sin(time * 0.28 + p.phase) * 0.045;
+        let rotY = p.def.ry + Math.sin(time * 0.24 + p.phase * 0.7) * 0.11;
+        let rotZ = p.def.rz + Math.sin(time * 0.31 + p.phase) * 0.03;
         let scale = 1;
 
         if (introActive) {
           const energy = 1 + Math.abs(scrollVel) * 1.4;
-          sp.x += (Math.sin(time * 0.42 + p.phase) * 0.13 + Math.sin(time * 0.19 + p.phase * 2.1) * 0.05) * energy;
-          sp.y += Math.cos(time * 0.36 + p.phase * 1.3) * 0.16 * energy;
-          sp.z += Math.sin(time * 0.27 + p.phase) * 0.11;
+          sp.x += (Math.sin(time * 0.42 + p.phase) * 0.11 + Math.sin(time * 0.19 + p.phase * 2.1) * 0.04) * energy;
+          sp.y += Math.cos(time * 0.36 + p.phase * 1.3) * 0.14 * energy;
+          sp.z += Math.sin(time * 0.27 + p.phase) * 0.1;
 
           // magnetic response near the cursor (desktop only)
           if (!compact && tornado < 0.6) {
             const dx = pointerWorld.x - sp.x;
             const dy = pointerWorld.y - sp.y;
             const dist = Math.hypot(dx, dy);
-            const pull = Math.max(0, 1 - dist / 3.4) * 0.3 * (1 - tornado);
+            const pull = Math.max(0, 1 - dist / 3.4) * 0.24 * (1 - tornado);
             sp.x += dx * pull;
             sp.y += dy * pull;
-            rotY += dx * pull * 0.45;
-            rotX -= dy * pull * 0.45;
+            rotY += dx * pull * 0.4;
+            rotX -= dy * pull * 0.4;
           }
 
           // tornado: layered spiral with a clear central axis
@@ -411,12 +483,9 @@ export default function GlassStage() {
           opacity = 1 - smoothstep(0.3, 0.5, heroP);
           const warp = Math.max(tornado * 0.7, liquid);
           p.frontMat.uniforms.uLiquid.value = warp;
-          p.rimMat.uniforms.uLiquid.value = warp;
           const cursorOn = compact ? 0 : (1 - tornado) * (1 - smoothstep(0.22, 0.32, heroP));
           p.frontMat.uniforms.uCursor.value.copy(pointerWorld);
-          p.rimMat.uniforms.uCursor.value.copy(pointerWorld);
           p.frontMat.uniforms.uCursorOn.value = cursorOn;
-          p.rimMat.uniforms.uCursorOn.value = cursorOn;
         }
 
         p.cur.lerp(sp, kFollow);
@@ -430,9 +499,7 @@ export default function GlassStage() {
           p.group.rotation.copy(p.curRot);
           p.group.scale.setScalar(scale);
           p.frontMat.uniforms.uOpacity.value = opacity;
-          p.rimMat.uniforms.uOpacity.value = opacity * 0.45;
           p.frontMat.uniforms.uTime.value = time;
-          p.rimMat.uniforms.uTime.value = time;
         }
       });
 
@@ -484,15 +551,13 @@ export default function GlassStage() {
       }
 
       /* ---------- glass fragments ---------- */
-      const introFragO = introActive
-        ? smoothstep(0.2, 0.32, heroP) * (1 - smoothstep(0.56, 0.72, heroP))
-        : 0;
+      const introFragO = introActive ? 1 - smoothstep(0.5, 0.7, heroP) : 0;
       const finaleFragO = finaleActive
         ? smoothstep(0.03, 0.12, finaleP) * (1 - smoothstep(0.62, 0.78, finaleP))
         : 0;
       const useFinale = finaleFragO > introFragO;
       const fragO = Math.max(introFragO, finaleFragO);
-      fragMat.uniforms.uOpacity.value = fragO;
+      if (fragMat) fragMat.uniforms.uOpacity.value = fragO;
       frags.visible = fragO > 0.012;
       if (frags.visible) {
         const ft1 = smoothstep(0.18, 0.42, heroP);
@@ -501,33 +566,50 @@ export default function GlassStage() {
         const energy = 1 + Math.abs(scrollVel) * 0.9;
 
         for (let i = 0; i < FRAG_COUNT; i++) {
-          const f = fragParams[i];
-          const spin = time * f.spin * (useFinale ? 1.4 : 1) + f.phase;
+          const f = fragDefs[i];
+          const fp2 = fragParams[i];
+          const dir = i % 2 === 0 ? 1 : -1;
 
           if (useFinale) {
-            const radius = lerp(6.4 + f.radius * 2.2, 0.12, inward) * (compact ? 0.82 : 1);
-            const angle = f.angle + finaleP * energy * (7.2 + f.speed * 3.0);
+            const radius = lerp(6.4 + fp2.radius * 2.2, 0.12, inward) * (compact ? 0.82 : 1);
+            const angle = fp2.angle + finaleP * energy * (7.2 + fp2.speed * 3.0);
             tmpPos.set(
               Math.cos(angle) * radius * 1.12,
-              lerp(f.y0 * 4.2, 0, inward) + Math.sin(finaleP * 8 + f.phase) * 0.28 * (1 - inward),
+              lerp(fp2.y0 * 4.2, 0, inward) + Math.sin(finaleP * 8 + fp2.phase) * 0.28 * (1 - inward),
               Math.sin(angle) * radius * 0.5 - 0.3,
             );
-            tmpScale.setScalar(f.scale * (0.85 + 0.45 * Math.sin(finaleP * Math.PI)));
-          } else {
-            const radius = (1.25 + f.radius * 1.85) * (1 - 0.94 * ft2) * (compact ? 0.82 : 1);
-            const angle = f.angle + heroP * energy * (5.4 + f.speed * 2.4) * 1.9 + time * 0.28;
-            const tx = Math.cos(angle) * radius;
-            const ty = f.y0 * 2.7 * (1 - ft2);
-            const tz = Math.sin(angle) * radius * 0.6;
-            tmpPos.set(
-              lerp(f.sx + Math.sin(angle * 0.7) * 0.2, tx, ft1),
-              lerp(f.sy + Math.cos(time * 0.6 + f.phase) * 0.1, ty, ft1),
-              lerp(f.sz, tz, ft1),
+            const s = 0.85 + 0.45 * Math.sin(finaleP * Math.PI);
+            tmpScale.set(f.w * s, f.h * s, 1);
+            tmpEuler.set(
+              time * fp2.spin * 0.9 + fp2.phase,
+              time * fp2.spin * 1.3 + fp2.phase,
+              f.rz + time * fp2.spin * 0.6,
             );
-            tmpScale.setScalar(f.scale);
+          } else {
+            // independent rest drift: slow vertical bob, horizontal sway, gentle tilt
+            const driftX = f.x * xk + Math.sin(time * 0.23 + fp2.phase) * 0.12 + Math.sin(time * 0.11 + fp2.phase * 2.2) * 0.04;
+            const driftY = f.y + Math.cos(time * 0.19 + fp2.phase * 1.3) * 0.17;
+            const driftZ = f.z + Math.sin(time * 0.15 + fp2.phase * 0.7) * 0.18;
+
+            const radius = (1.6 + fp2.radius * 2.1) * (1 - 0.95 * ft2) * (compact ? 0.8 : 1);
+            const angle = fp2.angle + heroP * energy * (5.0 + fp2.speed * 2.2) * 1.7 + time * 0.3;
+            const tx = Math.cos(angle) * radius * xk;
+            const ty = fp2.y0 * 3.0 * (1 - ft2);
+            const tz = Math.sin(angle) * radius * 0.6;
+
+            tmpPos.set(
+              lerp(driftX, tx, ft1),
+              lerp(driftY, ty, ft1),
+              lerp(driftZ, tz, ft1),
+            );
+            tmpScale.set(f.w, f.h, 1);
+            tmpEuler.set(
+              Math.sin(time * 0.17 + fp2.phase * 0.9) * 0.12 + ft1 * heroP * energy * 2.4 * dir,
+              Math.cos(time * 0.14 + fp2.phase * 1.1) * 0.2 + ft1 * heroP * energy * 3.1 * dir,
+              f.rz + Math.sin(time * 0.21 + fp2.phase * 1.6) * 0.07 + ft1 * heroP * energy * 2.6 * dir,
+            );
           }
 
-          tmpEuler.set(spin * 0.9, spin * 1.3, spin * 0.6);
           tmpQuat.setFromEuler(tmpEuler);
           tmpMatrix.compose(tmpPos, tmpQuat, tmpScale);
           frags.setMatrixAt(i, tmpMatrix);
@@ -561,7 +643,6 @@ export default function GlassStage() {
     };
 
     /* ---------------- loop ---------------- */
-    let lastFront: boolean | null = null;
     let raf = 0;
     let last = performance.now();
     let elapsed = 0;
@@ -575,7 +656,7 @@ export default function GlassStage() {
       scrollVel += (scrollVelTarget - scrollVel) * Math.min(1, dt * 6);
 
       updateStage(elapsed, dt);
-      renderer.render(scene, camera);
+      renderAll();
     };
 
     /* ---------------- events ---------------- */
@@ -595,7 +676,10 @@ export default function GlassStage() {
     };
     const onResize = () => {
       applySize();
-      if (reduced) renderer.render(scene, camera);
+      if (reduced) {
+        updateStage(1.2, 1);
+        renderAll();
+      }
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -607,16 +691,15 @@ export default function GlassStage() {
       heroPRaw = 0;
       finalePRaw = 0;
       updateStage(1.2, 1);
-      // force everything to its resting place
       panels.forEach((p) => {
         p.cur.copy(p.base);
         p.group.position.copy(p.base);
       });
       updateStage(1.2, 1);
-      renderer.render(scene, camera);
+      renderAll();
       const redrawAndRender = () => {
         bundle.redraw();
-        renderer.render(scene, camera);
+        renderAll();
       };
       if (document.fonts?.ready) document.fonts.ready.then(redrawAndRender).catch(() => undefined);
       return () => {

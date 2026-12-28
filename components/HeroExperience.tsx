@@ -63,8 +63,8 @@ const HeroExperience: React.FC = () => {
     <section id="hero-stage" ref={rootRef} className="relative" style={{ height: '540vh' }}>
       <div className="hero-sticky sticky top-0 h-screen overflow-hidden">
         {/* Wordmark */}
-        <div className="hero-wordmark-wrap pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-4">
-          <h1 className="hero-wordmark select-none whitespace-nowrap text-[clamp(4.2rem,13.5vw,12rem)] t-ink">
+        <div className="hero-wordmark-wrap pointer-events-none absolute inset-0 z-10 flex items-center justify-center px-4 pt-[8vh]">
+          <h1 className="hero-wordmark select-none whitespace-nowrap text-[clamp(4rem,min(11.6vw,21vh),12rem)] t-ink">
             Rapt XI
           </h1>
         </div>

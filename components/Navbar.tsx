@@ -184,19 +184,18 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
   );
 
   return (
-    <header ref={headerRef} className="fixed inset-x-0 top-[44px] z-50 px-3">
+    <header ref={headerRef} className="fixed inset-x-0 top-[52px] z-50 px-4">
       <nav
         aria-label="Main"
-        className={`glass-pill relative mx-auto flex max-w-[1180px] items-center justify-between rounded-full pl-4 pr-2 transition-all duration-500 md:pl-6 md:pr-2.5 ${
-          scrolled ? 'py-2' : 'py-2.5 md:py-3'
+        className={`glass-pill relative mx-auto flex max-w-[1100px] items-center justify-between rounded-full pl-4 pr-2 transition-all duration-500 md:pl-6 md:pr-2.5 ${
+          scrolled ? 'py-2' : 'py-2.5 md:py-3.5'
         }`}
       >
         {/* Logo */}
         <div className="flex items-center gap-3 md:gap-5">
           <button type="button" onClick={goHome} className="flex select-none items-center gap-2.5" aria-label="Rapt XI home">
-            <span className="flex -space-x-1">
-              <span className="block h-[18px] w-[5px] rotate-[24deg] rounded-[2px] bg-[var(--accent)]" />
-              <span className="block h-[18px] w-[5px] rotate-[24deg] rounded-[2px] bg-[var(--accent)]" />
+            <span className="flex">
+              <span className="block h-[22px] w-[6px] rotate-[22deg] rounded-[2px] bg-[var(--accent)]" />
             </span>
             <span className="text-[1.15rem] font-extrabold leading-none tracking-[-0.035em] t-ink md:text-[1.28rem]">
               Rapt XI

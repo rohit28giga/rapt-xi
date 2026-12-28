@@ -117,26 +117,26 @@ function hline(ctx: CanvasRenderingContext2D, x1: number, x2: number, y: number,
 const drawGst: DrawFn = (ctx, _w, _h, P) => {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = P.ink;
-  ctx.font = `700 26px ${FONT}`;
-  ctx.fillText('GST reconciliation', 46, 68);
-  hline(ctx, 46, 466, 102, P.hair);
+  ctx.font = `700 32px ${FONT}`;
+  ctx.fillText('GST reconciliation', 46, 56);
+  hline(ctx, 46, 466, 92, P.hair);
   ['GSTR-1', 'GSTR-2B', 'GSTR-3B'].forEach((label, i) => {
-    const y = 156 + i * 84;
+    const y = 138 + i * 74;
     ctx.fillStyle = P.ink;
-    ctx.font = `600 40px ${FONT}`;
+    ctx.font = `600 44px ${FONT}`;
     ctx.fillText(label, 48, y);
-    hline(ctx, 48, 306, y + 34, P.hairSoft);
-    check(ctx, 432, y - 4, 27);
+    hline(ctx, 48, 308, y + 32, P.hairSoft);
+    check(ctx, 440, y - 2, 30);
   });
 };
 
 /* TDS pill */
 const drawTds: DrawFn = (ctx, _w, _h, P) => {
   ctx.textBaseline = 'middle';
-  check(ctx, 88, 100, 35);
+  check(ctx, 84, 90, 32);
   ctx.fillStyle = P.ink;
-  ctx.font = `700 45px ${FONT}`;
-  ctx.fillText('TDS Reconciliation', 148, 102);
+  ctx.font = `700 42px ${FONT}`;
+  ctx.fillText('TDS Reconciliation', 140, 92);
 };
 
 /* Architecture fragment A: monochrome tower corner */
@@ -274,21 +274,21 @@ const drawArch2: DrawFn = (ctx) => {
 
 /* Analytics bar chart */
 const drawChart: DrawFn = (ctx, _w, _h, P) => {
-  const heights = [62, 96, 132, 180, 244];
+  const heights = [54, 82, 112, 148, 198];
   const colors = [...P.bars, YELLOW];
-  const barW = 48;
-  const gap = 17;
-  const startX = 104;
-  const baseline = 358;
-  hline(ctx, 84, 432, baseline + 4, P.hair);
+  const barW = 50;
+  const gap = 18;
+  const startX = 106;
+  const baseline = 296;
+  hline(ctx, 92, 420, baseline + 4, P.hair);
   heights.forEach((h, i) => {
     const x = startX + i * (barW + gap);
     fillRR(ctx, colors[i], x, baseline - h, barW, h, 10);
   });
   ctx.fillStyle = P.muted;
-  ctx.font = `600 20px ${MONO}`;
+  ctx.font = `600 22px ${MONO}`;
   ctx.textBaseline = 'middle';
-  ctx.fillText('RECONCILED', 104, 66);
+  ctx.fillText('RECONCILED', 100, 50);
 };
 
 /* Form 3CD document */
@@ -299,56 +299,56 @@ const drawForm3cd: DrawFn = (ctx, _w, _h, P) => {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.beginPath();
-  ctx.moveTo(96, 84);
-  ctx.lineTo(140, 84);
-  ctx.lineTo(166, 110);
-  ctx.lineTo(166, 176);
-  ctx.lineTo(96, 176);
+  ctx.moveTo(94, 58);
+  ctx.lineTo(132, 58);
+  ctx.lineTo(158, 84);
+  ctx.lineTo(158, 144);
+  ctx.lineTo(94, 144);
   ctx.closePath();
   ctx.stroke();
   ctx.beginPath();
-  ctx.moveTo(140, 84);
-  ctx.lineTo(140, 110);
-  ctx.lineTo(166, 110);
+  ctx.moveTo(132, 58);
+  ctx.lineTo(132, 84);
+  ctx.lineTo(158, 84);
   ctx.stroke();
   ctx.restore();
 
   ctx.textBaseline = 'middle';
   ctx.fillStyle = P.ink;
   ctx.font = `700 44px ${FONT}`;
-  ctx.fillText('Form 3CD', 190, 124);
+  ctx.fillText('Form 3CD', 184, 94);
   ctx.fillStyle = P.muted;
-  ctx.font = `500 19px ${MONO}`;
-  ctx.fillText('CLAUSE-WISE WORKINGS', 190, 170);
+  ctx.font = `500 18px ${MONO}`;
+  ctx.fillText('CLAUSE-WISE WORKINGS', 184, 140);
 
-  fillRR(ctx, P.bar, 92, 246, 330, 15, 8);
-  fillRR(ctx, P.bar, 92, 288, 280, 15, 8);
-  fillRR(ctx, P.bar, 92, 330, 216, 15, 8);
-  fillRR(ctx, P.bar, 92, 372, 152, 15, 8);
+  fillRR(ctx, P.bar, 94, 196, 330, 14, 7);
+  fillRR(ctx, P.bar, 94, 232, 280, 14, 7);
+  fillRR(ctx, P.bar, 94, 268, 216, 14, 7);
+  fillRR(ctx, P.bar, 94, 304, 152, 14, 7);
 };
 
 /* Financial figures card */
 const drawFigures: DrawFn = (ctx, _w, _h, P) => {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  fillRR(ctx, YELLOW, 44, 58, 424, 96, 20);
+  fillRR(ctx, YELLOW, 44, 20, 424, 82, 18);
   ctx.fillStyle = P.onAccent;
-  ctx.font = `800 46px ${FONT}`;
-  ctx.fillText('₹18,42,000', 256, 108);
+  ctx.font = `800 42px ${FONT}`;
+  ctx.fillText('₹18,42,000', 256, 62);
 
-  hline(ctx, 96, 416, 192, P.hair);
+  hline(ctx, 96, 416, 138, P.hair);
   ctx.fillStyle = P.ink;
-  ctx.font = `700 42px ${FONT}`;
-  ctx.fillText('₹2,76,500', 256, 242);
+  ctx.font = `700 40px ${FONT}`;
+  ctx.fillText('₹2,76,500', 256, 176);
 
-  hline(ctx, 96, 416, 292, P.hair);
+  hline(ctx, 96, 416, 222, P.hair);
   ctx.fillStyle = P.ink;
-  ctx.font = `700 42px ${FONT}`;
-  ctx.fillText('₹4,18,200', 256, 342);
+  ctx.font = `700 40px ${FONT}`;
+  ctx.fillText('₹4,18,200', 256, 260);
 
   ctx.fillStyle = P.muted;
-  ctx.font = `600 18px ${MONO}`;
-  ctx.fillText('TRIAL BALANCE', 256, 402);
+  ctx.font = `600 17px ${MONO}`;
+  ctx.fillText('TRIAL BALANCE', 256, 312);
 };
 
 /* Schedule III financial statement panel */
@@ -392,12 +392,12 @@ const drawLedger: DrawFn = (ctx, _w, _h, P) => {
   ctx.textBaseline = 'middle';
   ctx.fillStyle = P.ink;
   ctx.font = `700 24px ${FONT}`;
-  ctx.fillText('Ledger scrutiny', 44, 62);
-  hline(ctx, 44, 468, 94, P.hair);
+  ctx.fillText('Ledger scrutiny', 44, 56);
+  hline(ctx, 44, 468, 84, P.hair);
 
   const rows = ['Opening balance sync', 'Large cash payment', 'Year-end provision', 'Post year-end entry'];
   rows.forEach((label, i) => {
-    const y = 136 + i * 68;
+    const y = 122 + i * 64;
     ctx.fillStyle = P.ink;
     ctx.font = `600 24px ${FONT}`;
     ctx.fillText(label, 44, y);
@@ -406,20 +406,20 @@ const drawLedger: DrawFn = (ctx, _w, _h, P) => {
     ctx.arc(448, y, 10, 0, Math.PI * 2);
     ctx.fillStyle = risky ? '#d9694f' : YELLOW;
     ctx.fill();
-    if (i < rows.length - 1) hline(ctx, 44, 468, y + 34, P.hairSoft, 1.5);
+    if (i < rows.length - 1) hline(ctx, 44, 468, y + 30, P.hairSoft, 1.5);
   });
 };
 
 const SPECS: TexSpec[] = [
-  { key: 'gst', w: 512, h: 424, draw: drawGst },
-  { key: 'tds', w: 640, h: 200, draw: drawTds },
+  { key: 'gst', w: 512, h: 384, draw: drawGst },
+  { key: 'tds', w: 640, h: 175, draw: drawTds },
   { key: 'arch1', w: 512, h: 512, draw: drawArch1 },
   { key: 'arch2', w: 512, h: 512, draw: drawArch2 },
-  { key: 'chart', w: 512, h: 425, draw: drawChart },
-  { key: 'form3cd', w: 512, h: 425, draw: drawForm3cd },
-  { key: 'figures', w: 512, h: 436, draw: drawFigures },
-  { key: 'schedule', w: 512, h: 425, draw: drawSchedule },
-  { key: 'ledger', w: 512, h: 424, draw: drawLedger },
+  { key: 'chart', w: 512, h: 328, draw: drawChart },
+  { key: 'form3cd', w: 512, h: 330, draw: drawForm3cd },
+  { key: 'figures', w: 512, h: 336, draw: drawFigures },
+  { key: 'schedule', w: 512, h: 410, draw: drawSchedule },
+  { key: 'ledger', w: 512, h: 356, draw: drawLedger },
 ];
 
 interface Entry {
