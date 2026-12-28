@@ -94,7 +94,9 @@ float sdRoundBox(vec2 p, vec2 b, float r) {
 }
 
 void main() {
-  vec2 p = (vUv - 0.5) * 2.0;
+  // the quad is 25% larger than the card so the glow and shadow have room
+  vec2 qp = (vUv - 0.5) * 2.0;
+  vec2 p = qp * 1.25;
   float aspect = uResolution.x / max(uResolution.y, 1.0);
 
   // liquid surface wobble (only in the tornado / liquid stage)
@@ -107,7 +109,7 @@ void main() {
 
   vec2 pw = p + warp;
 
-  float d = sdRoundBox(pw, vec2(1.0), 0.16);
+  float d = sdRoundBox(pw, vec2(1.0), 0.2);
   float aa = max(fwidth(d) * 1.1, 0.0025);
   float shape = 1.0 - smoothstep(-aa, aa, d);
 
@@ -115,13 +117,16 @@ void main() {
   vec2 nd = normalize(pw + vec2(0.0001));
   float side = clamp(0.5 + 0.5 * dot(nd, normalize(vec2(-0.55, 0.85))), 0.0, 1.0);
 
+  // fade everything out before the square quad edge so no corner is ever visible
+  float guard = 1.0 - smoothstep(1.05, 1.23, max(abs(p.x), abs(p.y)));
+
   // outside the card: soft drop shadow + glowing halo
-  float ds = sdRoundBox(p - vec2(0.015, -0.06), vec2(1.0), 0.16);
+  float ds = sdRoundBox(p - vec2(0.015, -0.06), vec2(1.0), 0.2);
   float shadow = 1.0 - smoothstep(-0.02, 0.22, ds);
-  float shadowA = shadow * mix(0.16, 0.52, uDark);
-  float halo = 1.0 - smoothstep(0.0, 0.32, d);
+  float shadowA = shadow * mix(0.16, 0.52, uDark) * guard;
+  float halo = 1.0 - smoothstep(0.0, 0.3, d);
   vec3 haloCol = mix(vec3(1.0), LIME, mix(0.5, 0.16, uDark) * uAccent);
-  float haloA = halo * mix(0.62, 0.5, uDark) * (0.45 + 0.55 * side) * (0.5 + 0.5 * uAccent);
+  float haloA = halo * mix(0.62, 0.5, uDark) * (0.45 + 0.55 * side) * (0.5 + 0.5 * uAccent) * guard;
 
   if (shape <= 0.001) {
     float sa = shadowA * (1.0 - halo * 0.45);
@@ -391,6 +396,9 @@ void main() {
   float shape = 1.0 - smoothstep(-aa, aa, d);
 
   // frosted body
+  // fade halo before the square quad edge so no sharp corner is visible
+  vec2 qn = abs(p) / max(hb - 0.012, vec2(1e-3));
+  float guard = 1.0 - smoothstep(0.86, 0.995, max(qn.x, qn.y));
   float ty = clamp(p.y / max(hb.y, 1e-3), -1.0, 1.0);
   vec3 lightBody = mix(vec3(0.95, 0.97, 0.97), vec3(0.76, 0.80, 0.80), ty * 0.5 + 0.5);
   vec3 darkBody = mix(vec3(0.26, 0.30, 0.29), vec3(0.46, 0.50, 0.48), ty * 0.5 + 0.5);
@@ -413,7 +421,7 @@ void main() {
   // white / lime halo
   float halo = (1.0 - smoothstep(0.0, m * 1.8, d)) * (1.0 - shape);
   vec3 haloCol = mix(vec3(1.0), LIME, vTint * 0.85);
-  float haloA = halo * mix(0.16, 0.24, vTint) * mix(1.0, 0.5, uDark);
+  float haloA = halo * mix(0.16, 0.24, vTint) * mix(1.0, 0.5, uDark) * guard;
 
   float outA = clamp(a + haloA, 0.0, 1.0);
   vec3 outC = mix(haloCol, col, a / max(outA, 1e-3));

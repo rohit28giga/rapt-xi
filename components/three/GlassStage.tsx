@@ -233,7 +233,9 @@ export default function GlassStage() {
       disposables.push(frontMat);
 
       const front = new THREE.Mesh(planeGeo, frontMat);
-      front.scale.set(def.w, def.h, 1);
+      // 25% larger quad: the shader maps the card to the centre and uses the
+      // margin for the glow and drop shadow
+      front.scale.set(def.w * 1.25, def.h * 1.25, 1);
       front.renderOrder = 10 + def.order;
 
       group.add(front);
