@@ -37,23 +37,23 @@ interface PanelDef {
 
 /* Desktop composition mirrors the approved 1600x900 hero references. */
 const DESKTOP_PANELS: PanelDef[] = [
-  { key: 'gst', w: 2.45, h: 1.84, x: -4.44, y: 1.22, z: 1.1, rz: 0.08, rx: 0.05, ry: 0.22, accent: 0.24, order: 3 },
-  { key: 'tds', w: 2.63, h: 0.72, x: -4.56, y: -1.3, z: 1.25, rz: -0.04, rx: -0.05, ry: 0.26, accent: 0.3, order: 4 },
-  { key: 'schedule', w: 2.39, h: 1.91, x: -0.37, y: 1.86, z: 0.3, rz: 0.11, rx: 0.06, ry: -0.16, accent: 0.22, order: 1 },
-  { key: 'chart', w: 2.53, h: 1.62, x: 4.12, y: 1.5, z: 0.8, rz: 0.06, rx: 0.04, ry: -0.22, accent: 0.26, order: 1 },
-  { key: 'form3cd', w: 2.47, h: 1.59, x: 4.78, y: -0.64, z: 1.0, rz: -0.07, rx: -0.05, ry: -0.2, accent: 0.16, order: 2 },
-  { key: 'figures', w: 2.38, h: 1.56, x: 3.02, y: -2.32, z: 1.4, rz: 0.08, rx: -0.07, ry: -0.18, accent: 0.34, order: 5 },
-  { key: 'ledger', w: 2.03, h: 1.41, x: -2.44, y: -2.68, z: 0.6, rz: -0.09, rx: 0.05, ry: 0.2, accent: 0.1, order: 6 },
+  { key: 'gst', w: 2.45, h: 1.84, x: -4.82, y: 1.45, z: 1.1, rz: 0.08, rx: 0.05, ry: 0.22, accent: 0.24, order: 3 },
+  { key: 'tds', w: 2.63, h: 0.72, x: -4.78, y: -1.55, z: 1.25, rz: -0.04, rx: -0.05, ry: 0.26, accent: 0.3, order: 4 },
+  { key: 'schedule', w: 2.39, h: 1.91, x: -0.37, y: 1.9, z: 0.3, rz: 0.11, rx: 0.06, ry: -0.16, accent: 0.22, order: 1 },
+  { key: 'chart', w: 2.53, h: 1.62, x: 4.5, y: 1.75, z: 0.8, rz: 0.06, rx: 0.04, ry: -0.22, accent: 0.26, order: 1 },
+  { key: 'form3cd', w: 2.47, h: 1.59, x: 5.12, y: -0.8, z: 1.0, rz: -0.07, rx: -0.05, ry: -0.2, accent: 0.16, order: 2 },
+  { key: 'figures', w: 2.38, h: 1.56, x: 3.35, y: -2.62, z: 1.4, rz: 0.08, rx: -0.07, ry: -0.18, accent: 0.34, order: 5 },
+  { key: 'ledger', w: 2.03, h: 1.41, x: -2.75, y: -2.85, z: 0.6, rz: -0.09, rx: 0.05, ry: 0.2, accent: 0.1, order: 6 },
 ];
 
 /* Compact layout: fewer objects, closer to the wordmark. */
 const COMPACT_PANELS: PanelDef[] = [
-  { key: 'gst', w: 1.7, h: 1.276, x: -1.12, y: 1.82, z: 0.6, rz: 0.07, rx: 0.05, ry: 0.2, accent: 0.24, order: 3 },
-  { key: 'chart', w: 1.65, h: 1.057, x: 1.22, y: 2.98, z: 0.3, rz: 0.06, rx: 0.04, ry: -0.2, accent: 0.26, order: 1 },
-  { key: 'form3cd', w: 1.5, h: 0.967, x: -0.35, y: 3.55, z: 0.0, rz: -0.06, rx: 0.04, ry: 0.08, accent: 0.16, order: 2 },
-  { key: 'schedule', w: 1.4, h: 1.12, x: -0.35, y: -3.45, z: 0.35, rz: 0.08, rx: -0.05, ry: -0.14, accent: 0.22, order: 1 },
-  { key: 'tds', w: 2.3, h: 0.629, x: -0.88, y: -2.08, z: 0.8, rz: -0.03, rx: -0.04, ry: 0.24, accent: 0.3, order: 4 },
-  { key: 'figures', w: 1.55, h: 1.017, x: 1.18, y: -2.62, z: 1.0, rz: 0.06, rx: -0.05, ry: -0.18, accent: 0.34, order: 5 },
+  { key: 'gst', w: 1.7, h: 1.276, x: -1.18, y: 2.0, z: 0.6, rz: 0.07, rx: 0.05, ry: 0.2, accent: 0.24, order: 3 },
+  { key: 'chart', w: 1.65, h: 1.057, x: 1.24, y: 3.15, z: 0.3, rz: 0.06, rx: 0.04, ry: -0.2, accent: 0.26, order: 1 },
+  { key: 'form3cd', w: 1.5, h: 0.967, x: -0.35, y: 3.72, z: 0.0, rz: -0.06, rx: 0.04, ry: 0.08, accent: 0.16, order: 2 },
+  { key: 'schedule', w: 1.4, h: 1.12, x: -0.35, y: -3.65, z: 0.35, rz: 0.08, rx: -0.05, ry: -0.14, accent: 0.22, order: 1 },
+  { key: 'tds', w: 2.3, h: 0.629, x: -0.9, y: -2.2, z: 0.8, rz: -0.03, rx: -0.04, ry: 0.24, accent: 0.3, order: 4 },
+  { key: 'figures', w: 1.55, h: 1.017, x: 1.2, y: -2.78, z: 1.0, rz: 0.06, rx: -0.05, ry: -0.18, accent: 0.34, order: 5 },
 ];
 
 /* Small floating glass pieces in the background (rounded rects + capsules). */
