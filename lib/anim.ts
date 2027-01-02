@@ -1,10 +1,10 @@
-/* Shared navigation helpers. No animation library: the site is static. */
+/* Shared navigation helpers. */
 
 export function scrollToHash(hash: string, delay = 0) {
   if (typeof window === 'undefined') return;
   const run = () => {
     const el = document.querySelector(hash);
-    if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
   if (delay > 0) window.setTimeout(run, delay);
   else run();

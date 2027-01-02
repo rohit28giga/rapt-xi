@@ -71,7 +71,7 @@ const LegalPage: React.FC<LegalPageProps> = ({ kind, onNavigate }) => {
               <ul>
                 <li>Do not misuse the website or attempt to disrupt it.</li>
                 <li>Do not rely on website content as tax, legal or accounting advice.</li>
-                <li>Product availability and pricing may change.</li>
+                <li>Product availability and features may change.</li>
               </ul>
               <h2>Intellectual property</h2>
               <p>

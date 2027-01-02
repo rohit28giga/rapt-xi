@@ -6,7 +6,7 @@ import { Message } from '../types';
 const ChatBot: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
-    { role: 'model', content: "Hi, I'm Rapt XI. Ask me about features, pricing or the team." },
+    { role: 'model', content: "Hi, I'm Rapt XI. Ask me about features or the team." },
   ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -64,7 +64,7 @@ const ChatBot: React.FC = () => {
               </span>
               <div>
                 <div className="text-[0.9rem] font-semibold tracking-[-0.01em] t-ink">Rapt XI</div>
-                <div className="text-[0.7rem] t-muted">Assistant · features, pricing, team</div>
+                <div className="text-[0.7rem] t-muted">Assistant · features, team</div>
               </div>
             </div>
             <button

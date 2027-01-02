@@ -1,7 +1,7 @@
 /* ==========================================================================
    RAPT XI — Design system
-   Static, fintech-grade UI. Geist Sans + Geist Mono. Brand accent #DFFF45.
-   No transitions, no animations, no glass.
+   Geist Sans + Space Grotesk. Brand accent #DFFF45.
+   Motion: smooth scroll, scroll-linked feature cards, subtle UI transitions.
    ========================================================================== */
 
 :root {
@@ -66,6 +66,12 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -89,7 +95,7 @@ body {
 /* ---------- typography ---------- */
 .mono,
 .mono-label {
-  font-family: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: 'Space Grotesk', 'Geist', system-ui, sans-serif;
 }
 .mono-label {
   font-size: 0.7rem;
@@ -207,7 +213,7 @@ body {
   background: var(--surface);
 }
 .app-bar-title {
-  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-family: 'Space Grotesk', 'Geist', system-ui, sans-serif;
   font-size: 0.68rem;
   letter-spacing: 0.04em;
   color: var(--muted);
@@ -216,7 +222,7 @@ body {
   text-overflow: ellipsis;
 }
 .app-bar-tag {
-  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-family: 'Space Grotesk', 'Geist', system-ui, sans-serif;
   font-size: 0.62rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -236,7 +242,7 @@ body {
 }
 .tbl th {
   text-align: left;
-  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-family: 'Space Grotesk', 'Geist', system-ui, sans-serif;
   font-size: 0.62rem;
   font-weight: 500;
   letter-spacing: 0.07em;
@@ -424,32 +430,61 @@ body {
   background: var(--surface-2);
 }
 
-/* ---------- theme toggle (static) ---------- */
+/* ---------- theme toggle ---------- */
 .theme-toggle {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 3px;
+  width: 58px;
+  height: 28px;
+  padding: 2px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: var(--surface);
   cursor: pointer;
 }
+.theme-toggle-track {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+}
+.theme-toggle-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 25px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--ink);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+}
+.theme-toggle-thumb.is-dark {
+  transform: translateX(25px);
+  background: var(--surface-3);
+}
 .theme-toggle-side {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
+  width: 25px;
   height: 22px;
   border-radius: 999px;
   color: var(--muted);
+  transition: color 0.28s ease;
+}
+.theme-toggle-side svg {
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .theme-toggle-side.is-active {
-  background: var(--ink);
   color: var(--bg);
 }
+.theme-toggle-side:not(.is-active) svg {
+  transform: rotate(-30deg) scale(0.86);
+}
 [data-theme='dark'] .theme-toggle-side.is-active {
-  background: var(--surface-3);
   color: #ffffff;
 }
 
@@ -507,4 +542,198 @@ body {
   color: var(--muted);
   font-size: 0.95rem;
   line-height: 1.7;
+}
+
+/* ---------- motion: scroll reveal ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--d, 0ms);
+  }
+  [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- motion: feature rows ---------- */
+.feature-idx-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 0.45rem;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 1px rgba(17, 17, 17, 0.16);
+  transform: scale(0);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.feature-row.is-active .feature-idx-dot {
+  transform: scale(1);
+}
+.feature-row .feature-preview-inner {
+  transform-origin: center;
+  will-change: transform;
+}
+.feature-row .app-window {
+  transition: border-color 0.45s ease, box-shadow 0.45s ease;
+}
+.feature-row.is-active .app-window {
+  border-color: var(--line-strong);
+  box-shadow: 0 30px 70px -38px rgba(11, 12, 11, 0.34), 0 8px 22px -14px rgba(11, 12, 11, 0.14);
+}
+[data-theme='dark'] .feature-row.is-active .app-window {
+  box-shadow: 0 30px 80px -34px rgba(0, 0, 0, 0.85);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .feature-copy,
+  .feature-preview {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+  .feature-preview {
+    transform: translateY(34px) scale(0.97);
+    transition-delay: 0.08s;
+  }
+  .feature-row.is-in .feature-copy,
+  .feature-row.is-in .feature-preview {
+    opacity: 1;
+    transform: none;
+  }
+  .feature-preview-inner {
+    transform: translate3d(0, var(--row-y, 0px), 0) scale(var(--row-s, 1));
+  }
+}
+
+/* ---------- motion: navigation ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .nav-link {
+    transition: background-color 0.18s ease, color 0.18s ease;
+  }
+  .nav-chevron {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [aria-expanded='true'] .nav-chevron {
+    transform: rotate(180deg);
+  }
+  .nav-dropdown {
+    animation: navDropdownIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: top center;
+  }
+  .nav-dropdown-item {
+    animation: navItemIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--i, 0) * 18ms);
+    transition: background-color 0.16s ease;
+  }
+  .mobile-menu {
+    animation: mobileMenuIn 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes navDropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes navItemIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes mobileMenuIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- theme switch: colour fade ---------- */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease,
+    fill 0.35s ease, stroke 0.35s ease, box-shadow 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease !important;
+  transition-delay: 0s !important;
+}
+
+/* ---------- team cards ---------- */
+.team-card {
+  overflow: hidden;
+  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+}
+.team-card:hover {
+  border-color: var(--line-strong);
+  box-shadow: 0 22px 50px -30px rgba(11, 12, 11, 0.32);
+}
+[data-theme='dark'] .team-card:hover {
+  box-shadow: 0 26px 60px -30px rgba(0, 0, 0, 0.8);
+}
+.team-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1.4rem;
+  min-height: 156px;
+  padding: 1.15rem 1.5rem 1.3rem;
+  background-color: #121412;
+  background-image: radial-gradient(circle, rgba(223, 255, 69, 0.14) 1px, transparent 1px);
+  background-size: 18px 18px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.team-plate-meta {
+  font-family: 'Space Grotesk', 'Geist', system-ui, sans-serif;
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.5);
+}
+.team-monogram {
+  font-size: clamp(2.7rem, 5.4vw, 3.4rem);
+  font-weight: 600;
+  letter-spacing: -0.06em;
+  line-height: 0.9;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.theme-switching,
+  html.theme-switching *,
+  html.theme-switching *::before,
+  html.theme-switching *::after {
+    transition: none !important;
+  }
+  .theme-toggle-thumb,
+  .theme-toggle-side,
+  .theme-toggle-side svg,
+  .team-card {
+    transition: none;
+  }
+  .feature-preview-inner {
+    transform: none !important;
+  }
 }

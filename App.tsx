@@ -9,9 +9,13 @@ import TeamSection from './components/TeamSection';
 import Landing from './components/redesign/Landing';
 import ResourcesPage from './components/ResourcesPage';
 import LegalPage from './components/LegalPage';
+import { initReveal, initSmoothScroll } from './lib/motion';
 
 const App: React.FC = () => {
   const [currentRoute, setCurrentRoute] = useState(window.location.pathname || '/');
+
+  // Smooth wheel scrolling for the whole site.
+  useEffect(() => initSmoothScroll(), []);
 
   useEffect(() => {
     const handlePopState = () => {
@@ -21,17 +25,20 @@ const App: React.FC = () => {
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
+  // Reveal cards on scroll for the current page.
+  useEffect(() => initReveal(), [currentRoute]);
+
   // Scroll to the top on route change, or to the hash target when one is given.
   useEffect(() => {
     const hash = window.location.hash;
     if (hash) {
       const timer = window.setTimeout(() => {
         const el = document.querySelector(hash);
-        if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
+        if (el) el.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'start' });
       }, 0);
       return () => window.clearTimeout(timer);
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [currentRoute]);
 
   const handleNavigate = (path: string) => {
@@ -44,9 +51,9 @@ const App: React.FC = () => {
     if (samePath) {
       if (nextHash) {
         const el = document.querySelector(nextHash);
-        if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        window.scrollTo({ top: 0, behavior: 'auto' });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     }
   };

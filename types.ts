@@ -1,12 +1,3 @@
-export interface PricingTier {
-  name: string;
-  price: string;
-  description: string;
-  features: string[];
-  highlighted?: boolean;
-  cta: string;
-}
-
 export interface AuditLog {
   id: string;
   timestamp: string;

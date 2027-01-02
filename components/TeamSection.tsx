@@ -1,5 +1,6 @@
 import React from 'react';
 import { Linkedin } from 'lucide-react';
+import { LogoMark } from './Navbar';
 
 interface TeamMember {
   name: string;
@@ -48,27 +49,42 @@ const TeamSection: React.FC<TeamSectionProps> = ({ embedded = false }) => {
           </p>
         </div>
 
-        <div className="mt-10 grid max-w-4xl gap-4 md:grid-cols-2 md:gap-5">
-          {teamMembers.map((member) => (
-            <article key={member.name} className="card p-6 md:p-7">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#141714] text-[1.05rem] font-semibold tracking-[-0.02em] text-[var(--accent)]">
-                  {member.initials}
+        <div className="mt-10 grid max-w-[980px] gap-5 md:grid-cols-2 md:gap-6">
+          {teamMembers.map((member, index) => (
+            <article
+              key={member.name}
+              className="team-card card card-shadow"
+              data-reveal
+              style={{ '--d': `${index * 90}ms` } as React.CSSProperties}
+            >
+              <div className="team-plate">
+                <div className="flex w-full items-start justify-between gap-4">
+                  <span className="team-plate-meta">Team / {String(index + 1).padStart(2, '0')}</span>
+                  <LogoMark size={18} />
                 </div>
-                <a
-                  href={member.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${member.name} on LinkedIn`}
-                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line-strong)] t-ink hover:bg-[var(--surface-2)]"
-                >
-                  <Linkedin className="h-4 w-4" aria-hidden="true" />
-                </a>
+                <span className="team-monogram" aria-hidden="true">
+                  {member.initials}
+                </span>
               </div>
 
-              <h2 className="mt-6 text-[1.3rem] font-semibold tracking-[-0.02em] t-ink">{member.name}</h2>
-              <p className="mono-label mt-1.5">{member.role}</p>
-              <p className="mt-3 text-[0.9rem] leading-relaxed t-muted">{member.desc}</p>
+              <div className="p-6 md:p-7">
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <h2 className="text-[1.3rem] font-semibold tracking-[-0.02em] t-ink">{member.name}</h2>
+                    <p className="mono-label mt-1.5">{member.role}</p>
+                  </div>
+                  <a
+                    href={member.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${member.name} on LinkedIn`}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--line-strong)] t-ink transition-colors hover:bg-[var(--surface-2)]"
+                  >
+                    <Linkedin className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                </div>
+                <p className="mt-4 text-[0.9rem] leading-relaxed t-muted">{member.desc}</p>
+              </div>
             </article>
           ))}
         </div>

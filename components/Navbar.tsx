@@ -64,15 +64,24 @@ const ThemeToggle: React.FC = () => {
   }, []);
 
   const set = (next: 'light' | 'dark') => {
+    const root = document.documentElement;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
     setTheme(next);
-    if (next === 'dark') document.documentElement.dataset.theme = 'dark';
-    else delete document.documentElement.dataset.theme;
+    if (next === 'dark') root.dataset.theme = 'dark';
+    else delete root.dataset.theme;
     try {
       localStorage.setItem('rapt-theme', next);
     } catch {
       /* storage may be blocked */
     }
     window.dispatchEvent(new Event('rapt-theme-change'));
+
+    // Fade every colour on the page while the theme changes.
+    if (!reduce) {
+      root.classList.add('theme-switching');
+      window.setTimeout(() => root.classList.remove('theme-switching'), 420);
+    }
   };
 
   return (
@@ -84,11 +93,14 @@ const ThemeToggle: React.FC = () => {
       onClick={() => set(theme === 'dark' ? 'light' : 'dark')}
       className="theme-toggle"
     >
-      <span className={`theme-toggle-side${theme === 'light' ? ' is-active' : ''}`}>
-        <Sun className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
-      </span>
-      <span className={`theme-toggle-side${theme === 'dark' ? ' is-active' : ''}`}>
-        <Moon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+      <span className="theme-toggle-track">
+        <span className={`theme-toggle-thumb${theme === 'dark' ? ' is-dark' : ''}`} aria-hidden="true" />
+        <span className={`theme-toggle-side${theme === 'light' ? ' is-active' : ''}`}>
+          <Sun className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+        </span>
+        <span className={`theme-toggle-side${theme === 'dark' ? ' is-active' : ''}`}>
+          <Moon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+        </span>
       </span>
     </button>
   );
@@ -132,7 +144,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
     setMobileOpen(false);
     setOpenMenu(null);
     if (currentRoute !== '/') onNavigate('/');
-    else window.scrollTo({ top: 0, behavior: 'auto' });
+    else window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const goItem = (item: MenuItem) => {
@@ -140,7 +152,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
     setMobileOpen(false);
     if (item.href.startsWith('#')) {
       if (isLanding) {
-        document.querySelector(item.href)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+        document.querySelector(item.href)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
         onNavigate(`/${item.href}`);
       }
@@ -165,8 +177,14 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
       onMouseLeave={scheduleClose}
     >
       <div className={`nav-dropdown ${key === 'product' || key === 'solutions' ? 'w-[300px]' : 'w-[230px]'}`}>
-        {items.map((item) => (
-          <button key={item.label} type="button" onClick={() => goItem(item)} className="nav-dropdown-item">
+        {items.map((item, index) => (
+          <button
+            key={item.label}
+            type="button"
+            onClick={() => goItem(item)}
+            className="nav-dropdown-item"
+            style={{ '--i': index } as React.CSSProperties}
+          >
             <span className="flex flex-col gap-0.5 text-left">
               <span>{item.label}</span>
               {item.hint && <span className="text-[0.72rem] font-normal text-[var(--muted)]">{item.hint}</span>}
@@ -200,7 +218,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
               className="nav-link"
             >
               Product
-              <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+              <ChevronDown className="nav-chevron h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             </button>
             {openMenu === 'product' && renderDropdown('product', productMenu)}
           </div>
@@ -214,7 +232,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
               className="nav-link"
             >
               Solutions
-              <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+              <ChevronDown className="nav-chevron h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             </button>
             {openMenu === 'solutions' && renderDropdown('solutions', solutionsMenu)}
           </div>
@@ -228,18 +246,10 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
               className="nav-link"
             >
               Resources
-              <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+              <ChevronDown className="nav-chevron h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             </button>
             {openMenu === 'resources' && renderDropdown('resources', resourcesMenu)}
           </div>
-
-          <button
-            type="button"
-            onClick={() => goItem({ label: 'Pricing', href: '#pricing' })}
-            className="nav-link"
-          >
-            Pricing
-          </button>
         </div>
 
         {/* Right side */}
@@ -285,7 +295,7 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="max-h-[calc(100vh-104px)] overflow-y-auto border-t border-[var(--line)] bg-[var(--bg)] px-5 py-4 lg:hidden">
+        <div className="mobile-menu max-h-[calc(100vh-104px)] overflow-y-auto border-t border-[var(--line)] bg-[var(--bg)] px-5 py-4 lg:hidden">
           <div className="flex items-center justify-between pb-3">
             <span className="mono-label">Theme</span>
             <ThemeToggle />
@@ -326,15 +336,6 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
               {item.label}
             </button>
           ))}
-
-          <p className="mono-label pb-1 pt-3">Pricing</p>
-          <button
-            type="button"
-            onClick={() => goItem({ label: 'Pricing', href: '#pricing' })}
-            className="block w-full rounded-lg px-2 py-2 text-left text-[0.92rem] font-medium t-ink hover:bg-[var(--surface-2)]"
-          >
-            Partner-based pricing
-          </button>
 
           <div className="mt-4 flex flex-col gap-2 border-t border-[var(--line)] pt-4">
             <a

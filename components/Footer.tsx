@@ -18,7 +18,7 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, currentRoute = '/' }) => {
   const onHash = (e: React.MouseEvent<HTMLAnchorElement>, hash: string) => {
     if (isLanding) {
       e.preventDefault();
-      document.querySelector(hash)?.scrollIntoView({ behavior: 'auto', block: 'start' });
+      document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
       e.preventDefault();
       go(`/${hash}`);
@@ -130,9 +130,6 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, currentRoute = '/' }) => {
         <div className="mt-12 flex flex-col gap-4 border-t border-[var(--line)] pt-6 md:flex-row md:items-center md:justify-between">
           <p className="text-[0.8rem] t-muted">&copy; 2027 Rapt XI. All rights reserved.</p>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.8rem] t-muted">
-            <a href="mailto:solutions@rapt.ai" className="hover:text-[var(--ink)]">
-              solutions@rapt.ai
-            </a>
             <button type="button" onClick={() => go('/privacy')} className="hover:text-[var(--ink)]">
               Privacy Policy
             </button>

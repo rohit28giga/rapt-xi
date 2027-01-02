@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Check } from 'lucide-react';
 import {
   GstPreview,
@@ -199,54 +199,138 @@ const capabilities: Capability[] = [
   },
 ];
 
-const Capabilities: React.FC = () => (
-  <section id="features" className="relative">
-    <div className="mx-auto max-w-[1200px] px-5 pt-20 md:px-8 md:pt-28">
-      <div className="max-w-2xl">
-        <p className="mono-label">Product capabilities</p>
-        <h2 className="h2 mt-3 t-ink">One workspace for reconciliation, reporting and audit.</h2>
-        <p className="copy mt-4">
-          Every capability works on the same client data, with the same rules and the same source
-          references.
-        </p>
-      </div>
-    </div>
+const Capabilities: React.FC = () => {
+  const rowRefs = useRef<(HTMLElement | null)[]>([]);
 
-    <div className="mx-auto max-w-[1200px] px-5 md:px-8">
-      {capabilities.map((c, i) => {
-        const Preview = c.Preview;
-        const flipped = i % 2 === 1;
-        return (
-          <section
-            key={c.id}
-            id={`feature-${c.id}`}
-            className="grid scroll-mt-24 items-center gap-8 border-t border-[var(--line)] py-14 md:py-20 lg:grid-cols-12 lg:gap-14"
-          >
-            <div className={`min-w-0 lg:col-span-4 ${flipped ? 'lg:order-2' : ''}`}>
-              <p className="mono-label">
-                {c.number} &mdash; {c.label}
-              </p>
-              <h3 className="mt-4 text-[clamp(1.55rem,2.4vw,2.15rem)] font-semibold leading-[1.1] tracking-[-0.03em] t-ink">
-                {c.title}
-              </h3>
-              <p className="copy mt-4 max-w-md">{c.description}</p>
-              <ul className="feature-list mt-6 max-w-md">
-                {c.highlights.map((h) => (
-                  <li key={h}>
-                    <Check className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
-                    <span>{h}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className={`min-w-0 lg:col-span-8 ${flipped ? 'lg:order-1' : ''}`}>
-              <Preview />
-            </div>
-          </section>
-        );
-      })}
-    </div>
-  </section>
-);
+  useEffect(() => {
+    const rows = rowRefs.current.filter(Boolean) as HTMLElement[];
+    if (!rows.length) return;
+
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Reveal each row once when it enters the viewport.
+    let observer: IntersectionObserver | null = null;
+    if ('IntersectionObserver' in window && !reduce) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-in');
+              observer?.unobserve(entry.target);
+            }
+          });
+        },
+        { rootMargin: '0px 0px -10% 0px', threshold: 0.12 },
+      );
+      rows.forEach((row) => observer?.observe(row));
+    } else {
+      rows.forEach((row) => row.classList.add('is-in'));
+    }
+
+    // Scroll-linked progress: each card rises, settles and becomes active as it
+    // crosses the centre of the viewport.
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      let active = -1;
+      let minDist = Infinity;
+
+      rows.forEach((row, i) => {
+        const rect = row.getBoundingClientRect();
+        if (rect.bottom < -120 || rect.top > vh + 120) return;
+
+        const center = rect.top + rect.height / 2;
+        const dist = center - vh / 2;
+        const range = vh / 2 + rect.height / 2;
+        const p = Math.max(-1, Math.min(1, dist / range));
+
+        if (!reduce) {
+          row.style.setProperty('--row-y', `${(p * 26).toFixed(2)}px`);
+          row.style.setProperty('--row-s', (1 - Math.min(Math.abs(p), 1) * 0.035).toFixed(4));
+        }
+
+        const focusDist = Math.abs(center - vh * 0.46);
+        if (focusDist < minDist) {
+          minDist = focusDist;
+          active = i;
+        }
+      });
+
+      rows.forEach((row, i) => row.classList.toggle('is-active', i === active));
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+
+    return () => {
+      observer?.disconnect();
+      if (raf) cancelAnimationFrame(raf);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  return (
+    <section id="features" className="relative">
+      <div className="mx-auto max-w-[1200px] px-5 pt-20 md:px-8 md:pt-28">
+        <div className="max-w-2xl">
+          <p className="mono-label">Product capabilities</p>
+          <h2 className="h2 mt-3 t-ink">One workspace for reconciliation, reporting and audit.</h2>
+          <p className="copy mt-4">
+            Every capability works on the same client data, with the same rules and the same source
+            references.
+          </p>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[1200px] px-5 md:px-8">
+        {capabilities.map((c, i) => {
+          const Preview = c.Preview;
+          const flipped = i % 2 === 1;
+          return (
+            <section
+              key={c.id}
+              id={`feature-${c.id}`}
+              ref={(el) => {
+                rowRefs.current[i] = el;
+              }}
+              className="feature-row grid scroll-mt-24 items-center gap-8 border-t border-[var(--line)] py-14 md:py-20 lg:grid-cols-12 lg:gap-14"
+            >
+              <div className={`feature-copy min-w-0 lg:col-span-4 ${flipped ? 'lg:order-2' : ''}`}>
+                <p className="mono-label flex items-center">
+                  <span className="feature-idx-dot" aria-hidden="true" />
+                  {c.number} &mdash; {c.label}
+                </p>
+                <h3 className="mt-4 text-[clamp(1.55rem,2.4vw,2.15rem)] font-semibold leading-[1.1] tracking-[-0.03em] t-ink">
+                  {c.title}
+                </h3>
+                <p className="copy mt-4 max-w-md">{c.description}</p>
+                <ul className="feature-list mt-6 max-w-md">
+                  {c.highlights.map((h) => (
+                    <li key={h}>
+                      <Check className="h-4 w-4" strokeWidth={2.4} aria-hidden="true" />
+                      <span>{h}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className={`feature-preview min-w-0 lg:col-span-8 ${flipped ? 'lg:order-1' : ''}`}>
+                <div className="feature-preview-inner">
+                  <Preview />
+                </div>
+              </div>
+            </section>
+          );
+        })}
+      </div>
+    </section>
+  );
+};
 
 export default Capabilities;

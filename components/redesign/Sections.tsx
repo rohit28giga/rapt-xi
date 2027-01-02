@@ -38,8 +38,13 @@ export const HowItWorks: React.FC = () => (
         <h2 className="h2 mt-3 t-ink">Three steps. One structured workflow.</h2>
       </div>
       <div className="mt-10 grid gap-4 md:grid-cols-3 md:gap-5">
-        {steps.map((s) => (
-          <div key={s.number} className="card flex flex-col p-6 md:p-7">
+        {steps.map((s, i) => (
+          <div
+            key={s.number}
+            className="card flex flex-col p-6 md:p-7"
+            data-reveal
+            style={{ '--d': `${i * 80}ms` } as React.CSSProperties}
+          >
             <div className="flex items-center justify-between gap-2">
               <span className="mono-label">{s.number}</span>
               <span className="mono-label !text-[0.6rem]">{s.label}</span>
@@ -91,7 +96,7 @@ export const BuiltForFirms: React.FC = () => (
       </div>
 
       <div className="mt-12 grid gap-4 md:grid-cols-2 md:gap-5">
-        <div className="card p-6 md:p-7">
+        <div className="card p-6 md:p-7" data-reveal>
           <p className="mono-label">For CA firms</p>
           <h3 className="h3 mt-3 t-ink">Practical mocks for partner-led reviews</h3>
           <p className="mt-2.5 text-[0.9rem] leading-relaxed t-muted">
@@ -99,7 +104,12 @@ export const BuiltForFirms: React.FC = () => (
             workpapers the review team can follow.
           </p>
         </div>
-        <div id="enterprise-tax-teams" className="card scroll-mt-24 p-6 md:p-7">
+        <div
+          id="enterprise-tax-teams"
+          className="card scroll-mt-24 p-6 md:p-7"
+          data-reveal
+          style={{ '--d': '90ms' } as React.CSSProperties}
+        >
           <p className="mono-label">For enterprise tax teams</p>
           <h3 className="h3 mt-3 t-ink">Traceable outputs for in-house tax teams</h3>
           <p className="mt-2.5 text-[0.9rem] leading-relaxed t-muted">
@@ -126,7 +136,7 @@ export const AccuracyControl: React.FC<{ Preview: React.FC }> = ({ Preview }) =>
   <section id="accuracy-control" className="scroll-mt-24 border-t border-[var(--line)] bg-[var(--surface)]">
     <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-24">
       <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-        <div className="min-w-0 lg:col-span-4">
+        <div className="min-w-0 lg:col-span-4" data-reveal>
           <p className="mono-label">Accuracy and control</p>
           <h2 className="h2 mt-3 t-ink">Automation that keeps the CA in control.</h2>
           <p className="copy mt-4 max-w-md">
@@ -142,7 +152,7 @@ export const AccuracyControl: React.FC<{ Preview: React.FC }> = ({ Preview }) =>
             ))}
           </ul>
         </div>
-        <div className="min-w-0 lg:col-span-8">
+        <div className="min-w-0 lg:col-span-8" data-reveal style={{ '--d': '90ms' } as React.CSSProperties}>
           <Preview />
         </div>
       </div>
