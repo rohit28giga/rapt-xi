@@ -1,6 +1,5 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { Check } from 'lucide-react';
-import { useScene } from '../lib/anim';
 
 interface PricingOption {
   partners: string;
@@ -61,23 +60,9 @@ interface PricingProps {
 }
 
 const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
-  const rootRef = useRef<HTMLElement>(null);
   const [selectedOptions, setSelectedOptions] = useState<Record<string, number>>({
     boutique: 0,
     professional: 0,
-  });
-
-  useScene(rootRef, (g, _ST, root) => {
-    const tl = g.timeline({
-      defaults: { ease: 'none' },
-      scrollTrigger: { trigger: root, start: 'top 72%', end: 'bottom 55%', scrub: 0.7 },
-    });
-    tl.fromTo(
-      root.querySelectorAll('.price-card'),
-      { y: 26, autoAlpha: 0 },
-      { y: 0, autoAlpha: 1, stagger: 0.09, duration: 0.32, ease: 'power2.out' },
-      0,
-    );
   });
 
   const handleOptionChange = (cardId: string, index: number) => {
@@ -85,70 +70,65 @@ const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
   };
 
   return (
-    <section id="pricing" ref={rootRef} className="relative scroll-mt-28 py-20 md:py-32">
-      <div className="mx-auto max-w-[1240px] px-5 md:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="mono-label inline-flex items-center gap-2.5">
-            <span className="h-px w-6 bg-[var(--ink)] opacity-30" />
-            Pricing
-          </span>
-          <h2 className="h2 mt-4 t-ink">Partner-based pricing</h2>
-          <p className="copy mx-auto mt-4 max-w-xl">
-            Scale your AI workforce according to your firm&rsquo;s size and partnership structure.
+    <section id="pricing" className="scroll-mt-24 border-t border-[var(--line)]">
+      <div className="mx-auto max-w-[1200px] px-5 py-20 md:px-8 md:py-24">
+        <div className="max-w-2xl">
+          <p className="mono-label">Pricing</p>
+          <h2 className="h2 mt-3 t-ink">Partner-based pricing</h2>
+          <p className="copy mt-4">
+            Scale your workflow according to your firm&rsquo;s size and partnership structure.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4 md:mt-14">
+        <div className="mt-10 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           {pricingData.map((card) => {
             const selectedIdx = selectedOptions[card.id] || 0;
             const currentOption = card.options[selectedIdx];
             const hasMultipleOptions = card.options.length > 1;
             const featured = !!card.highlighted;
+            const mutedText = featured ? 'text-white/65' : 't-muted';
 
             return (
               <div
                 key={card.id}
-                className={`price-card relative flex flex-col rounded-[28px] p-6 transition-transform duration-500 ${
-                  featured ? 'pricing-featured' : 'glass glass-hover'
+                className={`relative flex flex-col rounded-[14px] border p-6 ${
+                  featured
+                    ? 'border-[#232823] bg-[#141714] text-white'
+                    : 'card'
                 }`}
               >
-                {featured && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[var(--accent)] px-3.5 py-1.5 text-[0.6rem] font-bold uppercase tracking-[0.16em] text-[#111] shadow-[0_8px_20px_-8px_rgba(190,225,20,0.9)]">
-                    Most popular
-                  </div>
-                )}
-
-                <div className="mb-5">
-                  <h3 className={`text-[1.15rem] font-bold ${featured ? 'text-white' : 't-ink'}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className={`text-[1.05rem] font-semibold ${featured ? 'text-white' : 't-ink'}`}>
                     {card.name}
                   </h3>
+                  {featured && (
+                    <span className="rounded-md bg-[var(--accent)] px-2 py-1 text-[0.62rem] font-semibold text-[#111]">
+                      Most popular
+                    </span>
+                  )}
+                </div>
 
-                  {/* Price */}
-                  <div className="mt-4 flex flex-col justify-center">
-                    <div className="flex items-baseline gap-1">
-                      <span
-                        className={`text-[1.85rem] font-extrabold tracking-tight tabular-nums ${
-                          featured ? 'text-white' : 't-ink'
-                        }`}
-                      >
-                        {currentOption.price}
-                      </span>
-                      {currentOption.price.includes('Rs.') && (
-                        <span className={`text-[0.72rem] ${featured ? 'text-white/55' : 't-muted'}`}>
-                          /year
-                        </span>
-                      )}
-                    </div>
-                    <div className={`mono-label mt-1.5 !text-[0.56rem] ${featured ? '!text-white/50' : ''}`}>
-                      {currentOption.partners}
-                    </div>
+                <div className="mt-4">
+                  <div className="flex items-baseline gap-1">
+                    <span
+                      className={`text-[1.75rem] font-semibold tracking-[-0.03em] tabular ${
+                        featured ? 'text-white' : 't-ink'
+                      }`}
+                    >
+                      {currentOption.price}
+                    </span>
+                    {currentOption.price.includes('Rs.') && (
+                      <span className={`text-[0.75rem] ${mutedText}`}>/year</span>
+                    )}
                   </div>
+                  <p className={`mono-label mt-1.5 !text-[0.6rem] ${featured ? '!text-white/60' : ''}`}>
+                    {currentOption.partners}
+                  </p>
 
-                  {/* Partner selector */}
                   {hasMultipleOptions && (
                     <div
-                      className={`mt-4 flex rounded-full border p-1 ${
-                        featured ? 'border-white/15 bg-white/5' : 'border-[var(--line)] bg-[var(--chip-bg)]'
+                      className={`mt-4 flex rounded-lg border p-1 ${
+                        featured ? 'border-white/15' : 'border-[var(--line)] bg-[var(--surface-2)]'
                       }`}
                     >
                       {card.options.map((option, oIdx) => (
@@ -157,11 +137,11 @@ const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
                           type="button"
                           onClick={() => handleOptionChange(card.id, oIdx)}
                           aria-pressed={selectedIdx === oIdx}
-                          className={`flex-1 rounded-full px-1 py-2 text-[0.62rem] font-bold transition-all duration-300 ${
+                          className={`flex-1 rounded-md px-1 py-1.5 text-[0.66rem] font-semibold ${
                             selectedIdx === oIdx
                               ? 'bg-[var(--accent)] text-[#111]'
                               : featured
-                                ? 'text-white/60 hover:text-white'
+                                ? 'text-white/65 hover:text-white'
                                 : 't-muted hover:text-[var(--ink)]'
                           }`}
                         >
@@ -172,32 +152,28 @@ const Pricing: React.FC<PricingProps> = ({ onNavigate }) => {
                   )}
                 </div>
 
-                <div className="mb-7 flex-grow">
-                  <ul className="space-y-3">
-                    {card.features.map((feature) => (
-                      <li
-                        key={feature}
-                        className={`flex items-start gap-2.5 text-[0.8rem] leading-snug ${
-                          featured ? 'text-white/80' : 't-muted'
-                        }`}
-                      >
-                        <span
-                          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full ${
-                            featured ? 'bg-[var(--accent)]' : 'bg-[var(--surface)]'
-                          }`}
-                        >
-                          <Check className={`h-2.5 w-2.5 ${featured ? 'text-[#111]' : 't-ink'}`} />
-                        </span>
-                        {feature}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                <ul className="mt-6 flex-grow space-y-2.5">
+                  {card.features.map((feature) => (
+                    <li
+                      key={feature}
+                      className={`flex items-start gap-2 text-[0.82rem] leading-snug ${
+                        featured ? 'text-white/80' : 't-muted'
+                      }`}
+                    >
+                      <Check
+                        className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${featured ? 'text-[var(--accent)]' : 't-ink'}`}
+                        strokeWidth={2.4}
+                        aria-hidden="true"
+                      />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
 
                 <button
                   type="button"
                   onClick={() => onNavigate?.('/contact')}
-                  className={featured ? 'btn-primary w-full' : 'btn-ghost w-full'}
+                  className={`${featured ? 'btn-primary' : 'btn-secondary'} mt-7 w-full`}
                 >
                   {card.cta}
                 </button>

@@ -2,7 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 
-/* Apply the saved theme and motion capability before the first paint. */
+/* Apply the saved theme before the first paint. */
 try {
   const saved = localStorage.getItem('rapt-theme');
   if (saved === 'dark' || saved === 'light') {
@@ -10,9 +10,6 @@ try {
   }
 } catch {
   /* storage may be blocked */
-}
-if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  document.documentElement.classList.add('motion');
 }
 
 const rootElement = document.getElementById('root');

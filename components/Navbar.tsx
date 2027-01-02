@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
-import { PRODUCT_URL, prefersReducedMotion, scrollToHash } from '../lib/anim';
-import { scrollToFeature } from '../lib/features';
+import { ChevronDown, Menu, Moon, Sun, X } from 'lucide-react';
+import { PRODUCT_URL } from '../lib/anim';
 
 interface NavbarProps {
   onNavigate: (path: string) => void;
@@ -10,47 +9,97 @@ interface NavbarProps {
 
 interface MenuItem {
   label: string;
+  hint?: string;
   href: string;
-  kind: 'hash' | 'route' | 'external';
 }
 
+const productMenu: MenuItem[] = [
+  { label: 'GST Reconciliation', href: '#feature-gst-reconciliation' },
+  { label: 'TDS Reconciliation', href: '#feature-tds-reconciliation' },
+  { label: 'ITR Workpapers', href: '#feature-itr-workpapers' },
+  { label: 'Tax Audit — Form 3CD', href: '#feature-tax-audit' },
+  { label: 'Schedule III Financials', href: '#feature-schedule-iii' },
+  { label: 'Ledger Scrutiny', href: '#feature-ledger-scrutiny' },
+  { label: 'Audit-ready Workpapers', href: '#feature-audit-workpapers' },
+];
+
 const solutionsMenu: MenuItem[] = [
-  { label: 'GST reconciliation', href: '#feature-gst-reconciliation', kind: 'hash' },
-  { label: 'TDS reconciliation', href: '#feature-tds-reconciliation', kind: 'hash' },
-  { label: 'Tax audit', href: '#feature-tax-audit', kind: 'hash' },
-  { label: 'Schedule III', href: '#feature-schedule-iii', kind: 'hash' },
-  { label: 'Ledger scrutiny', href: '#feature-ledger-scrutiny', kind: 'hash' },
-  { label: 'Information requests', href: '#feature-information-requests', kind: 'hash' },
-  { label: 'Audit-ready workpapers', href: '#feature-audit-workpapers', kind: 'hash' },
-  { label: 'Client queries', href: '#feature-client-queries', kind: 'hash' },
+  { label: 'CA Firms', hint: 'Multiple clients, partners and financial years', href: '#built-for-firms' },
+  { label: 'Enterprise Tax Teams', hint: 'Structured review and traceable workpapers', href: '#enterprise-tax-teams' },
 ];
 
 const resourcesMenu: MenuItem[] = [
-  { label: 'Team', href: '/team', kind: 'route' },
+  { label: 'Documentation', href: '/resources#documentation' },
+  { label: 'FAQs', href: '/resources#faqs' },
+  { label: 'Product information', href: '/resources#product' },
+  { label: 'Team', href: '/team' },
 ];
 
-type DropdownKey = 'solutions' | 'resources' | null;
+type DropdownKey = 'product' | 'solutions' | 'resources' | null;
 
-const linkClass =
-  'flex items-center gap-1 rounded-full px-3 py-2 text-[0.86rem] font-medium t-ink opacity-80 transition-all hover:bg-[var(--chip-bg)] hover:opacity-100';
+export const LogoMark: React.FC<{ size?: number }> = ({ size = 22 }) => (
+  <span className="inline-flex items-end gap-[3px]" aria-hidden="true" style={{ height: size }}>
+    <span
+      className="block rounded-[2px] bg-[var(--accent)]"
+      style={{ width: size * 0.3, height: size, transform: 'skewX(-18deg)' }}
+    />
+    <span
+      className="block rounded-[2px] bg-[var(--accent)]"
+      style={{ width: size * 0.3, height: size, transform: 'skewX(-18deg)' }}
+    />
+  </span>
+);
 
-const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
-  const [scrolled, setScrolled] = useState(false);
-  const [openMenu, setOpenMenu] = useState<DropdownKey>(null);
-  const [mobileOpen, setMobileOpen] = useState(false);
+const ThemeToggle: React.FC = () => {
   const [theme, setTheme] = useState<'light' | 'dark'>(() =>
     typeof document !== 'undefined' && document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
   );
-  const closeTimer = useRef<number | null>(null);
-  const headerRef = useRef<HTMLElement>(null);
-  const isLanding = currentRoute === '/';
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    const sync = () => {
+      setTheme(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+    };
+    window.addEventListener('rapt-theme-change', sync);
+    return () => window.removeEventListener('rapt-theme-change', sync);
   }, []);
+
+  const set = (next: 'light' | 'dark') => {
+    setTheme(next);
+    if (next === 'dark') document.documentElement.dataset.theme = 'dark';
+    else delete document.documentElement.dataset.theme;
+    try {
+      localStorage.setItem('rapt-theme', next);
+    } catch {
+      /* storage may be blocked */
+    }
+    window.dispatchEvent(new Event('rapt-theme-change'));
+  };
+
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={theme === 'dark'}
+      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
+      onClick={() => set(theme === 'dark' ? 'light' : 'dark')}
+      className="theme-toggle"
+    >
+      <span className={`theme-toggle-side${theme === 'light' ? ' is-active' : ''}`}>
+        <Sun className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+      </span>
+      <span className={`theme-toggle-side${theme === 'dark' ? ' is-active' : ''}`}>
+        <Moon className="h-3.5 w-3.5" strokeWidth={2} aria-hidden="true" />
+      </span>
+    </button>
+  );
+};
+
+const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
+  const [openMenu, setOpenMenu] = useState<DropdownKey>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const closeTimer = useRef<number | null>(null);
+  const isLanding = currentRoute === '/';
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -68,7 +117,6 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
     setOpenMenu(null);
   }, [currentRoute]);
 
-  // Close any open menu when the pointer goes down outside the header.
   useEffect(() => {
     const onDown = (e: PointerEvent) => {
       if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
@@ -80,53 +128,25 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
     return () => document.removeEventListener('pointerdown', onDown);
   }, []);
 
-  const toggleTheme = () => {
-    const next = theme === 'dark' ? 'light' : 'dark';
-    setTheme(next);
-    document.documentElement.dataset.theme = next;
-    try {
-      localStorage.setItem('rapt-theme', next);
-    } catch {
-      /* storage may be blocked */
-    }
-  };
-
   const goHome = () => {
     setMobileOpen(false);
-    if (currentRoute !== '/') {
-      onNavigate('/');
-    } else {
-      window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-    }
+    setOpenMenu(null);
+    if (currentRoute !== '/') onNavigate('/');
+    else window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
   const goItem = (item: MenuItem) => {
     setOpenMenu(null);
     setMobileOpen(false);
-    if (item.kind === 'external') {
-      window.open(item.href, '_blank', 'noopener,noreferrer');
-      return;
-    }
-    if (item.kind === 'route') {
-      onNavigate(item.href);
-      return;
-    }
-    if (item.href.startsWith('#feature-')) {
-      const id = item.href.replace('#feature-', '');
+    if (item.href.startsWith('#')) {
       if (isLanding) {
-        scrollToFeature(id, 0);
+        document.querySelector(item.href)?.scrollIntoView({ behavior: 'auto', block: 'start' });
       } else {
-        onNavigate('/');
-        scrollToFeature(id, 260);
+        onNavigate(`/${item.href}`);
       }
       return;
     }
-    if (isLanding) {
-      scrollToHash(item.href, 0);
-    } else {
-      onNavigate('/');
-      scrollToHash(item.href, 260);
-    }
+    onNavigate(item.href);
   };
 
   const openDropdown = (key: DropdownKey) => {
@@ -135,86 +155,55 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
   };
   const scheduleClose = () => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
-    closeTimer.current = window.setTimeout(() => setOpenMenu(null), 140);
+    closeTimer.current = window.setTimeout(() => setOpenMenu(null), 120);
   };
 
-  const renderDropdown = (key: 'solutions' | 'resources', items: MenuItem[]) => (
+  const renderDropdown = (key: 'product' | 'solutions' | 'resources', items: MenuItem[]) => (
     <div
-      className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3"
+      className="absolute left-1/2 top-full z-50 -translate-x-1/2 pt-2"
       onMouseEnter={() => openDropdown(key)}
       onMouseLeave={scheduleClose}
     >
-      <div className={`nav-dropdown rounded-[22px] p-2 ${items.length > 2 ? 'w-[320px]' : 'w-[220px]'}`}>
+      <div className={`nav-dropdown ${key === 'product' || key === 'solutions' ? 'w-[300px]' : 'w-[230px]'}`}>
         {items.map((item) => (
-          <button
-            key={item.label}
-            type="button"
-            onClick={() => goItem(item)}
-            className="nav-dropdown-item group flex w-full items-center justify-between gap-3 rounded-[14px] px-3.5 py-2.5 text-left transition-colors"
-          >
-            <span>{item.label}</span>
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)] opacity-0 transition-opacity group-hover:opacity-100" />
+          <button key={item.label} type="button" onClick={() => goItem(item)} className="nav-dropdown-item">
+            <span className="flex flex-col gap-0.5 text-left">
+              <span>{item.label}</span>
+              {item.hint && <span className="text-[0.72rem] font-normal text-[var(--muted)]">{item.hint}</span>}
+            </span>
           </button>
         ))}
       </div>
     </div>
   );
 
-  const themeToggle = (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={theme === 'dark'}
-      onClick={toggleTheme}
-      aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-      className="theme-toggle"
-    >
-      <span aria-hidden="true" className={`theme-toggle-knob${theme === 'dark' ? ' is-dark' : ''}`} />
-      <Sun
-        aria-hidden="true"
-        strokeWidth={2.4}
-        className={`theme-toggle-icon${theme === 'light' ? ' is-active' : ''}`}
-      />
-      <Moon
-        aria-hidden="true"
-        strokeWidth={2.4}
-        className={`theme-toggle-icon${theme === 'dark' ? ' is-active' : ''}`}
-      />
-    </button>
-  );
-
   return (
-    <header ref={headerRef} className="fixed inset-x-0 top-[52px] z-50 px-4">
+    <header ref={headerRef} className="sticky top-0 z-50 border-b border-[var(--line)] bg-[var(--bg)]">
       <nav
         aria-label="Main"
-        className={`glass-pill relative mx-auto flex max-w-[1100px] items-center justify-between rounded-full pl-4 pr-2 transition-all duration-500 md:pl-6 md:pr-2.5 ${
-          scrolled ? 'py-2' : 'py-2.5 md:py-3.5'
-        }`}
+        className="mx-auto flex h-[64px] max-w-[1200px] items-center justify-between gap-3 px-5 md:px-8"
       >
-        {/* Logo */}
-        <div className="flex items-center gap-3 md:gap-5">
-          <button type="button" onClick={goHome} className="flex select-none items-center gap-2.5" aria-label="Rapt XI home">
-            <span className="flex">
-              <span className="block h-[22px] w-[6px] rotate-[22deg] rounded-[2px] bg-[var(--accent)]" />
-            </span>
-            <span className="text-[1.15rem] font-extrabold leading-none tracking-[-0.035em] t-ink md:text-[1.28rem]">
-              Rapt XI
-            </span>
-          </button>
-          <span className="hidden h-6 w-px bg-[var(--line-strong)] md:block" />
-        </div>
+        {/* Left: logo */}
+        <button type="button" onClick={goHome} className="flex select-none items-center gap-2.5" aria-label="Rapt XI home">
+          <LogoMark size={22} />
+          <span className="text-[1.2rem] font-semibold leading-none tracking-[-0.03em] t-ink">Rapt XI</span>
+        </button>
 
-        {/* Desktop links */}
-        <div className="hidden items-center gap-0.5 md:flex">
-          <a
-            href={PRODUCT_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={linkClass}
-          >
-            Product
-            <ArrowUpRight className="h-3.5 w-3.5 opacity-60" />
-          </a>
+        {/* Centre links */}
+        <div className="hidden items-center gap-0.5 lg:flex">
+          <div className="relative" onMouseEnter={() => openDropdown('product')} onMouseLeave={scheduleClose}>
+            <button
+              type="button"
+              aria-haspopup="true"
+              aria-expanded={openMenu === 'product'}
+              onClick={() => setOpenMenu(openMenu === 'product' ? null : 'product')}
+              className="nav-link"
+            >
+              Product
+              <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
+            </button>
+            {openMenu === 'product' && renderDropdown('product', productMenu)}
+          </div>
 
           <div className="relative" onMouseEnter={() => openDropdown('solutions')} onMouseLeave={scheduleClose}>
             <button
@@ -222,12 +211,10 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
               aria-haspopup="true"
               aria-expanded={openMenu === 'solutions'}
               onClick={() => setOpenMenu(openMenu === 'solutions' ? null : 'solutions')}
-              className={linkClass}
+              className="nav-link"
             >
               Solutions
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-300 ${openMenu === 'solutions' ? 'rotate-180' : ''}`}
-              />
+              <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             </button>
             {openMenu === 'solutions' && renderDropdown('solutions', solutionsMenu)}
           </div>
@@ -238,96 +225,139 @@ const Navbar: React.FC<NavbarProps> = ({ onNavigate, currentRoute = '/' }) => {
               aria-haspopup="true"
               aria-expanded={openMenu === 'resources'}
               onClick={() => setOpenMenu(openMenu === 'resources' ? null : 'resources')}
-              className={linkClass}
+              className="nav-link"
             >
               Resources
-              <ChevronDown
-                className={`h-3.5 w-3.5 transition-transform duration-300 ${openMenu === 'resources' ? 'rotate-180' : ''}`}
-              />
+              <ChevronDown className="h-3.5 w-3.5 opacity-60" aria-hidden="true" />
             </button>
             {openMenu === 'resources' && renderDropdown('resources', resourcesMenu)}
           </div>
 
-          <button type="button" onClick={() => onNavigate('/team')} className={linkClass}>
-            Company
+          <button
+            type="button"
+            onClick={() => goItem({ label: 'Pricing', href: '#pricing' })}
+            className="nav-link"
+          >
+            Pricing
           </button>
         </div>
 
         {/* Right side */}
-        <div className="flex items-center gap-2 md:gap-2.5">
-          <div className="hidden md:block">{themeToggle}</div>
+        <div className="flex items-center gap-1.5 md:gap-3">
+          <a
+            href={PRODUCT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="nav-link hidden !px-2 sm:inline-flex"
+          >
+            Sign in
+          </a>
+          <span className="hidden h-4 w-px bg-[var(--line-strong)] sm:block" aria-hidden="true" />
+          <a
+            href={PRODUCT_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="nav-link hidden !px-2 md:inline-flex"
+          >
+            See a demo
+          </a>
           <button
             type="button"
             onClick={() => onNavigate('/contact')}
-            className="btn-primary hidden !px-5 !py-2.5 !text-[0.82rem] md:inline-flex"
+            className="btn-primary btn-sm hidden sm:inline-flex"
           >
             Book a demo
           </button>
+          <div className="hidden md:block">
+            <ThemeToggle />
+          </div>
           <button
             type="button"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((v) => !v)}
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--line)] t-ink md:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line-strong)] t-ink lg:hidden"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
         </div>
+      </nav>
 
-        {/* Mobile menu */}
-        {mobileOpen && (
-          <div className="glass absolute inset-x-0 top-full mt-2 max-h-[calc(100vh-130px)] overflow-y-auto rounded-[26px] p-5 md:hidden">
-            <div className="flex items-center justify-between pb-4">
-              <span className="mono-label">Theme</span>
-              {themeToggle}
-            </div>
+      {/* Mobile menu */}
+      {mobileOpen && (
+        <div className="max-h-[calc(100vh-104px)] overflow-y-auto border-t border-[var(--line)] bg-[var(--bg)] px-5 py-4 lg:hidden">
+          <div className="flex items-center justify-between pb-3">
+            <span className="mono-label">Theme</span>
+            <ThemeToggle />
+          </div>
 
+          <p className="mono-label pb-1 pt-3">Product</p>
+          {productMenu.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => goItem(item)}
+              className="block w-full rounded-lg px-2 py-2 text-left text-[0.92rem] font-medium t-ink hover:bg-[var(--surface-2)]"
+            >
+              {item.label}
+            </button>
+          ))}
+
+          <p className="mono-label pb-1 pt-3">Solutions</p>
+          {solutionsMenu.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => goItem(item)}
+              className="block w-full rounded-lg px-2 py-2 text-left text-[0.92rem] font-medium t-ink hover:bg-[var(--surface-2)]"
+            >
+              {item.label}
+            </button>
+          ))}
+
+          <p className="mono-label pb-1 pt-3">Resources</p>
+          {resourcesMenu.map((item) => (
+            <button
+              key={item.label}
+              type="button"
+              onClick={() => goItem(item)}
+              className="block w-full rounded-lg px-2 py-2 text-left text-[0.92rem] font-medium t-ink hover:bg-[var(--surface-2)]"
+            >
+              {item.label}
+            </button>
+          ))}
+
+          <p className="mono-label pb-1 pt-3">Pricing</p>
+          <button
+            type="button"
+            onClick={() => goItem({ label: 'Pricing', href: '#pricing' })}
+            className="block w-full rounded-lg px-2 py-2 text-left text-[0.92rem] font-medium t-ink hover:bg-[var(--surface-2)]"
+          >
+            Partner-based pricing
+          </button>
+
+          <div className="mt-4 flex flex-col gap-2 border-t border-[var(--line)] pt-4">
             <a
               href={PRODUCT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center justify-between rounded-2xl px-3 py-3 text-[0.95rem] font-semibold t-ink hover:bg-[var(--surface)]"
+              className="btn-secondary w-full"
             >
-              Product <ArrowUpRight className="h-4 w-4 opacity-60" />
+              See a demo
             </a>
-
-            <p className="mono-label mt-4 px-3 pb-1">Solutions</p>
-            {solutionsMenu.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => goItem(item)}
-                className="block w-full rounded-2xl px-3 py-2.5 text-left text-[0.9rem] font-medium t-ink hover:bg-[var(--surface)]"
-              >
-                {item.label}
-              </button>
-            ))}
-
-            <p className="mono-label mt-4 px-3 pb-1">Company</p>
-            {resourcesMenu.map((item) => (
-              <button
-                key={item.label}
-                type="button"
-                onClick={() => goItem(item)}
-                className="block w-full rounded-2xl px-3 py-2.5 text-left text-[0.9rem] font-medium t-ink hover:bg-[var(--surface)]"
-              >
-                {item.label}
-              </button>
-            ))}
-
             <button
               type="button"
               onClick={() => {
                 setMobileOpen(false);
                 onNavigate('/contact');
               }}
-              className="btn-primary mt-5 w-full"
+              className="btn-primary w-full"
             >
               Book a demo
             </button>
           </div>
-        )}
-      </nav>
+        </div>
+      )}
     </header>
   );
 };

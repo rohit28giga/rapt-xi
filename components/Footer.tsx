@@ -1,79 +1,82 @@
 import React from 'react';
-import { Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
-import { PRODUCT_URL, scrollToHash } from '../lib/anim';
-import { scrollToFeature } from '../lib/features';
+import { LogoMark } from './Navbar';
 
 interface FooterProps {
   onNavigate?: (path: string) => void;
   currentRoute?: string;
 }
 
-const footerLink =
-  'text-left text-[var(--muted)] transition-colors hover:text-[var(--ink)]';
+const footerLinkClass = 'text-left text-[0.86rem] text-[var(--muted)] hover:text-[var(--ink)]';
 
 const Footer: React.FC<FooterProps> = ({ onNavigate, currentRoute = '/' }) => {
   const isLanding = currentRoute === '/';
-
   const go = (path: string) => {
     if (onNavigate) onNavigate(path);
     else window.location.href = path;
   };
 
-  const onAnchor = (e: React.MouseEvent<HTMLAnchorElement>, hash: string) => {
-    if (isLanding) return;
-    e.preventDefault();
-    go('/');
-    if (hash.startsWith('#feature-')) {
-      scrollToFeature(hash.replace('#feature-', ''), 300);
+  const onHash = (e: React.MouseEvent<HTMLAnchorElement>, hash: string) => {
+    if (isLanding) {
+      e.preventDefault();
+      document.querySelector(hash)?.scrollIntoView({ behavior: 'auto', block: 'start' });
     } else {
-      scrollToHash(hash, 260);
+      e.preventDefault();
+      go(`/${hash}`);
     }
   };
 
+  const productLinks = [
+    { label: 'GST Reconciliation', hash: '#feature-gst-reconciliation' },
+    { label: 'TDS Reconciliation', hash: '#feature-tds-reconciliation' },
+    { label: 'ITR Workpapers', hash: '#feature-itr-workpapers' },
+    { label: 'Tax Audit', hash: '#feature-tax-audit' },
+    { label: 'Schedule III', hash: '#feature-schedule-iii' },
+    { label: 'Ledger Scrutiny', hash: '#feature-ledger-scrutiny' },
+  ];
+
   return (
-    <footer className="relative z-20 mt-6 border-t border-[var(--line)]">
-      <div className="mx-auto max-w-[1240px] px-5 py-14 md:px-8 md:py-20">
+    <footer className="border-t border-[var(--line)] bg-[var(--surface)]">
+      <div className="mx-auto max-w-[1200px] px-5 py-14 md:px-8 md:py-16">
         <div className="grid gap-10 md:grid-cols-12 md:gap-8">
           {/* Brand */}
           <div className="md:col-span-4">
-            <div className="flex select-none items-center gap-2.5">
-              <span className="flex -space-x-1">
-                <span className="block h-4 w-[5px] rotate-[24deg] rounded-[2px] bg-[var(--accent)]" />
-                <span className="block h-4 w-[5px] rotate-[24deg] rounded-[2px] bg-[var(--accent)]" />
-              </span>
-              <span className="text-[1.25rem] font-extrabold leading-none tracking-[-0.035em] t-ink">
-                Rapt XI
-              </span>
-            </div>
-            <p className="mt-5 max-w-sm text-[0.9rem] leading-relaxed t-muted">
-              Transforming the audit workflow into an autonomous, real-time intelligence engine for
-              the modern Chartered Accountant.
+            <button type="button" onClick={() => go('/')} className="flex select-none items-center gap-2.5" aria-label="Rapt XI home">
+              <LogoMark size={20} />
+              <span className="text-[1.15rem] font-semibold leading-none tracking-[-0.03em] t-ink">Rapt XI</span>
+            </button>
+            <p className="mt-4 max-w-xs text-[0.86rem] leading-relaxed t-muted">
+              Reconciliation, reporting and audit workpapers for Indian CA firms and enterprise tax teams.
             </p>
+            <p className="mono-label mt-5">Bengaluru, India</p>
           </div>
 
-          {/* Platform */}
+          {/* Product */}
           <div className="md:col-span-2">
-            <h4 className="mono-label">Platform</h4>
-            <ul className="mt-4 space-y-2.5 text-[0.86rem]">
+            <h4 className="mono-label">Product</h4>
+            <ul className="mt-4 space-y-2.5">
+              {productLinks.map((l) => (
+                <li key={l.label}>
+                  <a href={l.hash} onClick={(e) => onHash(e, l.hash)} className={footerLinkClass}>
+                    {l.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Solutions */}
+          <div className="md:col-span-2">
+            <h4 className="mono-label">Solutions</h4>
+            <ul className="mt-4 space-y-2.5">
               <li>
-                <a href="#feature-gst-reconciliation" onClick={(e) => onAnchor(e, '#feature-gst-reconciliation')} className={footerLink}>
-                  GST reconciliation
-                </a>
+                <button type="button" onClick={() => go('/#built-for-firms')} className={footerLinkClass}>
+                  CA Firms
+                </button>
               </li>
               <li>
-                <a href="#feature-tds-reconciliation" onClick={(e) => onAnchor(e, '#feature-tds-reconciliation')} className={footerLink}>
-                  TDS reconciliation
-                </a>
-              </li>
-              <li>
-                <a href="#feature-tax-audit" onClick={(e) => onAnchor(e, '#feature-tax-audit')} className={footerLink}>
-                  Tax audit
-                </a>
-              </li>
-              <li>
-                <a href="#feature-schedule-iii" onClick={(e) => onAnchor(e, '#feature-schedule-iii')} className={footerLink}>
-                  Schedule III
-                </a>
+                <button type="button" onClick={() => go('/#enterprise-tax-teams')} className={footerLinkClass}>
+                  Enterprise Tax Teams
+                </button>
               </li>
             </ul>
           </div>
@@ -81,59 +84,63 @@ const Footer: React.FC<FooterProps> = ({ onNavigate, currentRoute = '/' }) => {
           {/* Company */}
           <div className="md:col-span-2">
             <h4 className="mono-label">Company</h4>
-            <ul className="mt-4 space-y-2.5 text-[0.86rem]">
+            <ul className="mt-4 space-y-2.5">
               <li>
-                <button type="button" onClick={() => go('/team')} className={footerLink}>
+                <button type="button" onClick={() => go('/team')} className={footerLinkClass}>
+                  About
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => go('/team')} className={footerLinkClass}>
                   Team
                 </button>
               </li>
               <li>
-                <button type="button" onClick={() => go('/contact')} className={footerLink}>
+                <button type="button" onClick={() => go('/contact')} className={footerLinkClass}>
                   Contact
                 </button>
-              </li>
-              <li>
-                <button type="button" onClick={() => go('/contact')} className={footerLink}>
-                  Book a demo
-                </button>
-              </li>
-              <li>
-                <a href={PRODUCT_URL} target="_blank" rel="noopener noreferrer" className={footerLink}>
-                  Product
-                </a>
               </li>
             </ul>
           </div>
 
-          {/* Contact */}
-          <div className="md:col-span-4">
-            <h4 className="mono-label">Contact</h4>
-            <ul className="mt-4 space-y-3 text-[0.86rem] t-muted">
+          {/* Resources */}
+          <div className="md:col-span-2">
+            <h4 className="mono-label">Resources</h4>
+            <ul className="mt-4 space-y-2.5">
               <li>
-                <a href="mailto:solutions@rapt.ai" className={`flex items-center gap-3 ${footerLink}`}>
-                  <Mail className="h-4 w-4 shrink-0" />
-                  solutions@rapt.ai
-                </a>
+                <button type="button" onClick={() => go('/resources#documentation')} className={footerLinkClass}>
+                  Documentation
+                </button>
               </li>
-              <li className="flex items-center gap-3">
-                <MapPin className="h-4 w-4 shrink-0" />
-                Bengaluru, KA, IN
+              <li>
+                <button type="button" onClick={() => go('/resources#faqs')} className={footerLinkClass}>
+                  FAQs
+                </button>
               </li>
-              <li className="flex flex-col gap-1.5">
-                <span className="mono-label !text-[0.54rem]">Direct support</span>
-                <a href="tel:+919632441733" className={`flex items-center gap-3 ${footerLink}`}>
-                  <Phone className="h-4 w-4 shrink-0" />
-                  +91 96324 41733
-                </a>
-                <a href="tel:+919739101333" className={`flex items-center gap-3 ${footerLink}`}>
-                  <Phone className="h-4 w-4 shrink-0" />
-                  +91 97391 01333
-                </a>
+              <li>
+                <button type="button" onClick={() => go('/resources#product')} className={footerLinkClass}>
+                  Product information
+                </button>
               </li>
             </ul>
           </div>
         </div>
 
+        {/* Bottom bar */}
+        <div className="mt-12 flex flex-col gap-4 border-t border-[var(--line)] pt-6 md:flex-row md:items-center md:justify-between">
+          <p className="text-[0.8rem] t-muted">&copy; 2027 Rapt XI. All rights reserved.</p>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[0.8rem] t-muted">
+            <a href="mailto:solutions@rapt.ai" className="hover:text-[var(--ink)]">
+              solutions@rapt.ai
+            </a>
+            <button type="button" onClick={() => go('/privacy')} className="hover:text-[var(--ink)]">
+              Privacy Policy
+            </button>
+            <button type="button" onClick={() => go('/terms')} className="hover:text-[var(--ink)]">
+              Terms of Service
+            </button>
+          </div>
+        </div>
       </div>
     </footer>
   );

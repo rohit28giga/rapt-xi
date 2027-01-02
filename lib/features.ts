@@ -6,47 +6,27 @@ export type Feature = {
 };
 
 export const FEATURES: Feature[] = [
-  { id: 'gst-reconciliation', number: '01', title: 'GST Reconciliation', description: 'Match GST returns against your books, down to every invoice.' },
-  { id: 'tds-reconciliation', number: '02', title: 'TDS Reconciliation', description: 'Catch TDS mismatches, short deductions and missed deposits.' },
-  { id: 'tax-audit', number: '03', title: 'Tax Audit', description: 'Generate structured, clause-wise Form 3CD working papers.' },
-  { id: 'schedule-iii', number: '04', title: 'Schedule III', description: 'Turn your trial balance into complete financial statements.' },
-  { id: 'ledger-scrutiny', number: '05', title: 'Ledger Scrutiny', description: 'Find unusual entries and potential compliance risks.' },
-  { id: 'information-requests', number: '06', title: 'Information Requests', description: 'Generate and track the documents needed from every client.' },
-  { id: 'audit-workpapers', number: '07', title: 'Audit-ready Workpapers', description: 'Create traceable Excel workpapers with linked source data.' },
-  { id: 'client-queries', number: '08', title: 'Client Queries', description: 'Identify exceptions and prepare client follow-ups automatically.' },
+  { id: 'gst-reconciliation', number: '01', title: 'GST Reconciliation', description: 'Reconcile GSTR-1, GSTR-2B and GSTR-3B against your books, invoice by invoice.' },
+  { id: 'tds-reconciliation', number: '02', title: 'TDS Reconciliation', description: 'Compare books, returns and tax records to identify deduction and filing discrepancies.' },
+  { id: 'itr-workpapers', number: '03', title: 'ITR Workpapers', description: 'Prepare income computations with adjustments, deductions and disallowances linked to their source.' },
+  { id: 'tax-audit', number: '04', title: 'Tax Audit — Form 3CD', description: 'Prepare clause-wise working papers and surface the exceptions requiring auditor attention.' },
+  { id: 'schedule-iii', number: '05', title: 'Schedule III Financials', description: 'Map ledger balances into Schedule III financial statements with structured classifications.' },
+  { id: 'ledger-scrutiny', number: '06', title: 'Ledger Scrutiny', description: 'Review ledger activity and identify entries that deserve closer attention.' },
+  { id: 'information-requests', number: '07', title: 'Information Request List', description: 'Generate and track document requests based on the engagement and audit requirements.' },
+  { id: 'audit-workpapers', number: '08', title: 'Audit-ready Workpapers', description: 'Generate structured Excel workpapers with source-linked calculations and review information.' },
+  { id: 'client-queries', number: '09', title: 'Exceptions and Client Queries', description: 'Identify issues, understand their financial impact and prepare the relevant follow-ups.' },
+  { id: 'rules-based-accuracy', number: '10', title: 'Rules-based Accuracy', description: 'Calculations are performed through defined rules, while AI assists with suggestions and the CA retains control.' },
+  { id: 'client-management', number: '11', title: 'Client and Firm Management', description: 'Organise clients, financial years and audit engagements in one workspace.' },
 ];
 
 export const FEATURE_HASH_PREFIX = '#feature-';
 
-let journeyRange: { start: number; end: number } | null = null;
-
-export function registerJourneyRange(range: { start: number; end: number }) {
-  journeyRange = range;
-}
-
 export function scrollToFeature(id: string, delay = 0) {
   if (typeof window === 'undefined') return;
   const run = () => {
-    const range = journeyRange;
-    const index = FEATURES.findIndex((f) => f.id === id);
-    if (index < 0) {
-      const el = document.querySelector(`${FEATURE_HASH_PREFIX}${id}`);
-      if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-      return;
-    }
-    if (range) {
-      const unit = (range.end - range.start) / FEATURES.length;
-      const target = range.start + unit * (index + 0.5);
-      window.scrollTo({ top: Math.max(0, target), behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-    } else {
-      const el = document.querySelector('#features');
-      if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    }
+    const el = document.querySelector(`${FEATURE_HASH_PREFIX}${id}`);
+    if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
   };
   if (delay > 0) window.setTimeout(run, delay);
   else run();
-}
-
-function prefersReducedMotion(): boolean {
-  return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }

@@ -34,27 +34,25 @@ interface TeamSectionProps {
 
 const TeamSection: React.FC<TeamSectionProps> = ({ embedded = false }) => {
   return (
-    <section
+    <main
       id="team"
-      className={`relative scroll-mt-28 ${embedded ? 'py-16 md:py-24' : 'py-10 md:py-16'}`}
+      className={`relative scroll-mt-24 ${embedded ? 'py-16 md:py-24' : 'py-12 md:py-16'}`}
     >
       <div className="mx-auto max-w-[1100px] px-5 md:px-8">
-        <div className="mx-auto max-w-2xl text-center">
-          <span className="mono-label inline-flex items-center gap-2.5">
-            <span className="h-px w-6 bg-[var(--ink)] opacity-30" />
-            Team
-          </span>
-          <h2 className="h2 mt-4 t-ink">The team behind Rapt XI.</h2>
+        <div className="max-w-2xl">
+          <p className="mono-label">About and team</p>
+          <h1 className="h2 mt-3 t-ink">The team behind Rapt XI.</h1>
+          <p className="copy mt-4">
+            We build structured reconciliation and audit workpapers for Chartered Accountant firms
+            and enterprise tax teams.
+          </p>
         </div>
 
-        <div className="mx-auto mt-10 grid max-w-4xl gap-4 md:mt-12 md:grid-cols-2 md:gap-6">
+        <div className="mt-10 grid max-w-4xl gap-4 md:grid-cols-2 md:gap-5">
           {teamMembers.map((member) => (
-            <article
-              key={member.name}
-              className="glass glass-hover relative overflow-hidden rounded-[32px] p-7 md:p-9"
-            >
+            <article key={member.name} className="card p-6 md:p-7">
               <div className="flex items-start justify-between gap-4">
-                <div className="monogram" aria-hidden="true">
+                <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#141714] text-[1.05rem] font-semibold tracking-[-0.02em] text-[var(--accent)]">
                   {member.initials}
                 </div>
                 <a
@@ -62,29 +60,24 @@ const TeamSection: React.FC<TeamSectionProps> = ({ embedded = false }) => {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`${member.name} on LinkedIn`}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--line)] t-ink transition-colors hover:bg-[var(--surface)]"
+                  className="flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--line-strong)] t-ink hover:bg-[var(--surface-2)]"
                 >
-                  <Linkedin className="h-4 w-4" />
+                  <Linkedin className="h-4 w-4" aria-hidden="true" />
                 </a>
               </div>
 
-              <h3 className="mt-7 text-[1.5rem] font-extrabold tracking-tight t-ink">{member.name}</h3>
-              <p className="mono-label mt-2">{member.role}</p>
-              <p className="mt-4 text-[0.9rem] leading-relaxed t-muted">{member.desc}</p>
-
-              <div className="mt-7 flex items-center gap-2 border-t border-[var(--line)] pt-5">
-                <span className="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-                <span className="text-[0.72rem] font-semibold t-muted">Rapt XI</span>
-              </div>
+              <h2 className="mt-6 text-[1.3rem] font-semibold tracking-[-0.02em] t-ink">{member.name}</h2>
+              <p className="mono-label mt-1.5">{member.role}</p>
+              <p className="mt-3 text-[0.9rem] leading-relaxed t-muted">{member.desc}</p>
             </article>
           ))}
         </div>
 
-        <p className="mt-10 text-center text-[0.95rem] font-medium t-muted">
+        <p className="mt-8 text-[0.92rem] font-medium t-muted">
           &ldquo;Built in collaboration with Chartered Accountants and audit professionals.&rdquo;
         </p>
       </div>
-    </section>
+    </main>
   );
 };
 
